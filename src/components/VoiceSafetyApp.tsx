@@ -1,0 +1,481 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { WavAudioRecorder } from "@/lib/audio-recorder";
+import { UI_STRINGS } from "@/lib/i18n";
+import {
+  buildEmergencyResponse,
+  buildTemplateResponse,
+} from "@/lib/response-builder";
+import {
+  isBrowserSpeechSupported,
+  VoiceRecognition,
+} from "@/lib/speech-recognition";
+import {
+  speakText,
+  stopSpeaking,
+  unlockSpeechSynthesis,
+} from "@/lib/speech-synthesis";
+import type {
+  AppScreenState,
+  Pesticide,
+  QueryResult,
+  ServerCapabilities,
+  SupportedLanguage,
+} from "@/lib/types";
+import ApiKeyBanner from "./ApiKeyBanner";
+import DesktopIntroColumn from "./DesktopIntroColumn";
+import DisambiguationCard from "./DisambiguationCard";
+import EmergencyScreen from "./EmergencyScreen";
+import Header from "./Header";
+import NotFoundCard from "./NotFoundCard";
+import PhotoScanModal from "./PhotoScanModal";
+import ResponseCard from "./ResponseCard";
+import SettingsModal from "./SettingsModal";
+import VoiceStageCard from "./VoiceStageCard";
+
+interface VoiceSafetyAppProps {
+  initialCapabilities: ServerCapabilities;
+}
+
+export default function VoiceSafetyApp({
+  initialCapabilities,
+}: VoiceSafetyAppProps) {
+  const [language, setLanguage] = useState<SupportedLanguage>("en-IN");
+  const [screen, setScreen] = useState<AppScreenState>("idle");
+  const [transcript, setTranscript] = useState("");
+  const [result, setResult] = useState<QueryResult | null>(null);
+  const [lastPesticide, setLastPesticide] = useState<Pesticide | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [photoModalOpen, setPhotoModalOpen] = useState(false);
+
+  const [geminiOverrideKey, setGeminiOverrideKey] = useState("");
+  const [wisprOverrideKey, setWisprOverrideKey] = useState("");
+  const [speechRate, setSpeechRate] = useState(0.95);
+  const [browserSttSupported, setBrowserSttSupported] = useState(true);
+
+  const recognitionRef = useRef<VoiceRecognition | null>(null);
+  const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
+  const latestTranscriptRef = useRef("");
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setBrowserSttSupported(isBrowserSpeechSupported());
+  }, []);
+
+  const hasAiKey =
+    initialCapabilities.geminiConfigured ||
+    initialCapabilities.wisprConfigured ||
+    geminiOverrideKey.trim().length > 0 ||
+    wisprOverrideKey.trim().length > 0;
+
+  const useServerStt =
+    initialCapabilities.wisprConfigured ||
+    wisprOverrideKey.trim().length > 0 ||
+    (!browserSttSupported &&
+      (initialCapabilities.geminiConfigured ||
+        geminiOverrideKey.trim().length > 0));
+
+  const playVoice = useCallback(
+    async (text: string, langOverride?: SupportedLanguage) => {
+      setIsSpeaking(true);
+      try {
+        await speakText(text, langOverride ?? language, speechRate);
+      } finally {
+        setIsSpeaking(false);
+      }
+    },
+    [language, speechRate]
+  );
+
+  const showErrorToast = useCallback(
+    (msg?: string) => {
+      const t = UI_STRINGS[language];
+      setErrorMessage(msg || t.voiceNotClearError);
+      setScreen("idle");
+      if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+      errorTimerRef.current = setTimeout(() => {
+        setErrorMessage(null);
+      }, 5000);
+    },
+    [language]
+  );
+
+  const submitTranscript = useCallback(
+    async (spokenText: string, langOverride?: SupportedLanguage) => {
+      const activeLang = langOverride ?? language;
+      const cleaned = spokenText.trim();
+      if (!cleaned) {
+        showErrorToast();
+        return;
+      }
+
+      setTranscript(cleaned);
+      setScreen("processing");
+      setErrorMessage(null);
+
+      try {
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (geminiOverrideKey.trim()) {
+          headers["x-gemini-key"] = geminiOverrideKey.trim();
+        }
+
+        const res = await fetch("/api/process-query", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            transcript: cleaned,
+            language: activeLang,
+            lastPesticideName: lastPesticide?.name ?? null,
+          }),
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data: QueryResult = await res.json();
+        setResult(data);
+
+        if (data.pesticide) {
+          setLastPesticide(data.pesticide);
+        }
+
+        if (data.isEmergency) {
+          setScreen("emergency");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+
+        if (data.confidence === "ambiguous" && data.alternatives.length >= 2) {
+          setScreen("disambiguation");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+
+        if (data.found && data.pesticide) {
+          setScreen("response");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+
+        setScreen("not_found");
+        void playVoice(data.responseText, activeLang);
+      } catch {
+        showErrorToast();
+      }
+    },
+    [
+      geminiOverrideKey,
+      language,
+      lastPesticide,
+      playVoice,
+      showErrorToast,
+    ]
+  );
+
+  const stopListening = useCallback(async () => {
+    if (wavRecorderRef.current) {
+      setScreen("processing");
+      try {
+        const base64Wav = await wavRecorderRef.current.stopAndGetBase64Wav();
+        wavRecorderRef.current = null;
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+        };
+        if (wisprOverrideKey.trim()) {
+          headers["x-wispr-key"] = wisprOverrideKey.trim();
+        }
+        if (geminiOverrideKey.trim()) {
+          headers["x-gemini-key"] = geminiOverrideKey.trim();
+        }
+        const res = await fetch("/api/transcribe", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            audioBase64: base64Wav,
+            mimeType: "audio/wav",
+            language,
+          }),
+        });
+        const data = await res.json();
+        if (data.transcript) {
+          await submitTranscript(data.transcript);
+        } else {
+          showErrorToast(data.message);
+        }
+      } catch {
+        wavRecorderRef.current = null;
+        showErrorToast();
+      }
+      return;
+    }
+
+    recognitionRef.current?.stop();
+  }, [
+    geminiOverrideKey,
+    language,
+    showErrorToast,
+    submitTranscript,
+    wisprOverrideKey,
+  ]);
+
+  const startListening = useCallback(async () => {
+    unlockSpeechSynthesis();
+    stopSpeaking();
+    setErrorMessage(null);
+    setTranscript("");
+    latestTranscriptRef.current = "";
+
+    if (useServerStt) {
+      try {
+        const recorder = new WavAudioRecorder();
+        wavRecorderRef.current = recorder;
+        await recorder.start();
+        setScreen("listening");
+      } catch {
+        wavRecorderRef.current = null;
+        showErrorToast();
+      }
+      return;
+    }
+
+    if (!isBrowserSpeechSupported()) {
+      showErrorToast(
+        "Voice mic requires Chrome/Edge or a Wispr/Gemini API key. Use the 'Try:' chips below!"
+      );
+      return;
+    }
+
+    try {
+      const rec = new VoiceRecognition(language);
+      recognitionRef.current = rec;
+      setScreen("listening");
+
+      let finalized = false;
+
+      rec.start(
+        (text, isFinal, confidence) => {
+          latestTranscriptRef.current = text;
+          setTranscript(text);
+
+          if (isFinal && !finalized) {
+            finalized = true;
+            if (confidence > 0 && confidence < 0.35 && text.length < 3) {
+              showErrorToast();
+              return;
+            }
+            void submitTranscript(text);
+          }
+        },
+        () => {
+          if (!finalized) {
+            finalized = true;
+            showErrorToast();
+          }
+        },
+        () => {
+          if (!finalized) {
+            finalized = true;
+            if (latestTranscriptRef.current.trim()) {
+              void submitTranscript(latestTranscriptRef.current);
+            } else {
+              showErrorToast();
+            }
+          }
+        }
+      );
+    } catch {
+      showErrorToast();
+    }
+  }, [language, showErrorToast, submitTranscript, useServerStt]);
+
+  const handleMicClick = useCallback(() => {
+    if (screen === "listening") {
+      void stopListening();
+    } else {
+      void startListening();
+    }
+  }, [screen, startListening, stopListening]);
+
+  const handleLanguageChange = useCallback(
+    (newLang: SupportedLanguage) => {
+      setLanguage(newLang);
+      stopSpeaking();
+      if (screen === "response" && result?.pesticide) {
+        const updatedText = buildTemplateResponse(
+          result.pesticide,
+          result.tank,
+          newLang
+        );
+        setResult({ ...result, responseText: updatedText });
+        void playVoice(updatedText, newLang);
+      } else if (screen === "emergency") {
+        const emergText = buildEmergencyResponse(lastPesticide, newLang);
+        void playVoice(emergText, newLang);
+      }
+    },
+    [lastPesticide, playVoice, result, screen]
+  );
+
+  const handleSelectPesticide = useCallback(
+    (pesticide: Pesticide) => {
+      const tank = {
+        tankLitres: 15,
+        isCustomTank: false,
+        scaledDilution: pesticide.dilution_ml_per_15L,
+      };
+      const text = buildTemplateResponse(pesticide, tank, language);
+      setLastPesticide(pesticide);
+      setTranscript(pesticide.name);
+      setResult({
+        found: true,
+        pesticide,
+        alternatives: [],
+        intent: "general",
+        isEmergency: false,
+        emergencySymptoms: [],
+        tank,
+        responseText: text,
+        confidence: "high",
+        engineUsed: "local",
+      });
+      setScreen("response");
+      void playVoice(text);
+    },
+    [language, playVoice]
+  );
+
+  const handleTriggerEmergency = useCallback(() => {
+    unlockSpeechSynthesis();
+    const chem = result?.pesticide ?? lastPesticide;
+    const emergText = buildEmergencyResponse(chem, language);
+    setScreen("emergency");
+    void playVoice(emergText);
+  }, [language, lastPesticide, playVoice, result]);
+
+  const handleTryChip = useCallback(
+    (queryText: string) => {
+      unlockSpeechSynthesis();
+      void submitTranscript(queryText);
+    },
+    [submitTranscript]
+  );
+
+  if (screen === "emergency") {
+    const chem = result?.pesticide ?? lastPesticide;
+    return (
+      <EmergencyScreen
+        language={language}
+        pesticide={chem}
+        onSelectLanguage={handleLanguageChange}
+        onBack={() => {
+          stopSpeaking();
+          setScreen(result?.pesticide ? "response" : "idle");
+        }}
+        onReplayVoice={() =>
+          void playVoice(buildEmergencyResponse(chem, language))
+        }
+      />
+    );
+  }
+
+  const showIdleOrListening =
+    screen === "idle" || screen === "listening" || screen === "processing";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <Header
+        language={language}
+        onSelectLanguage={handleLanguageChange}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      <main className="flex flex-1 flex-col justify-center">
+        {showIdleOrListening && (
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-6 md:grid-cols-2 md:px-10 md:py-10">
+            <DesktopIntroColumn language={language} />
+            <VoiceStageCard
+              language={language}
+              isListening={screen === "listening"}
+              isProcessing={screen === "processing"}
+              transcript={transcript}
+              errorMessage={errorMessage}
+              onMicClick={handleMicClick}
+              onTryQuery={handleTryChip}
+            />
+          </div>
+        )}
+
+        {screen === "response" && result?.pesticide && (
+          <ResponseCard
+            language={language}
+            transcript={transcript}
+            result={result}
+            isSpeaking={isSpeaking}
+            onRepeatAudio={() => void playVoice(result.responseText)}
+            onTriggerEmergency={handleTriggerEmergency}
+            onAskAnother={() => void startListening()}
+          />
+        )}
+
+        {screen === "disambiguation" && result?.alternatives && (
+          <DisambiguationCard
+            language={language}
+            alternatives={result.alternatives}
+            onSelectPesticide={handleSelectPesticide}
+            onRetryMic={() => void startListening()}
+          />
+        )}
+
+        {screen === "not_found" && (
+          <NotFoundCard
+            language={language}
+            onRetryMic={() => void startListening()}
+            onOpenPhotoScan={() => setPhotoModalOpen(true)}
+          />
+        )}
+      </main>
+
+      <ApiKeyBanner
+        language={language}
+        hasAiKey={hasAiKey}
+        dismissed={bannerDismissed}
+        onDismiss={() => setBannerDismissed(true)}
+        showFooter={true}
+      />
+
+      {settingsOpen && (
+        <SettingsModal
+          language={language}
+          capabilities={initialCapabilities}
+          geminiOverrideKey={geminiOverrideKey}
+          wisprOverrideKey={wisprOverrideKey}
+          speechRate={speechRate}
+          browserSttSupported={browserSttSupported}
+          onUpdateGeminiKey={setGeminiOverrideKey}
+          onUpdateWisprKey={setWisprOverrideKey}
+          onUpdateSpeechRate={setSpeechRate}
+          onTestVoice={() =>
+            void playVoice(UI_STRINGS[language].sayPesticide, language)
+          }
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
+
+      {photoModalOpen && (
+        <PhotoScanModal
+          language={language}
+          geminiOverrideKey={geminiOverrideKey}
+          onClose={() => setPhotoModalOpen(false)}
+          onPesticideFound={handleSelectPesticide}
+        />
+      )}
+    </div>
+  );
+}
