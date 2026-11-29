@@ -51,7 +51,7 @@ export default function VoiceSafetyApp({
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
-  const [wisprDesktopMode, setWisprDesktopMode] = useState(false);
+  const [isWisprListening, setIsWisprListening] = useState(false);
 
   const [geminiOverrideKey, setGeminiOverrideKey] = useState("");
   const [wisprOverrideKey, setWisprOverrideKey] = useState("");
@@ -62,6 +62,7 @@ export default function VoiceSafetyApp({
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const latestTranscriptRef = useRef("");
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setBrowserSttSupported(isBrowserSpeechSupported());
@@ -342,13 +343,75 @@ export default function VoiceSafetyApp({
     }
   }, [language, showErrorToast, stopListening, submitTranscript, useServerStt]);
 
+  const startWisprListening = useCallback(() => {
+    stopSpeaking();
+    if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+    setErrorMessage(null);
+    setTranscript("");
+    latestTranscriptRef.current = "";
+    setIsWisprListening(true);
+    setScreen("listening");
+  }, []);
+
+  const handleWisprSubmitNow = useCallback(() => {
+    if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+    const text = latestTranscriptRef.current.trim();
+    setIsWisprListening(false);
+    if (text) {
+      unlockSpeechSynthesis();
+      void submitTranscript(text);
+    } else {
+      setScreen("idle");
+    }
+  }, [submitTranscript]);
+
+  const handleWisprTextChange = useCallback(
+    (text: string) => {
+      latestTranscriptRef.current = text;
+      setTranscript(text);
+      if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+      if (!text.trim()) return;
+      wisprSubmitTimerRef.current = setTimeout(() => {
+        setIsWisprListening(false);
+        unlockSpeechSynthesis();
+        void submitTranscript(text.trim());
+      }, 650);
+    },
+    [submitTranscript]
+  );
+
+  // Global Win + Ctrl listener: triggers the exact Listening UI for Wispr Flow Desktop
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (settingsOpen || photoModalOpen) return;
+      const isWinCtrl =
+        (e.ctrlKey && e.metaKey) ||
+        (e.ctrlKey && e.key === "Meta") ||
+        (e.metaKey && e.key === "Control");
+
+      if (isWinCtrl && !isWisprListening) {
+        startWisprListening();
+      } else if (e.key === "Escape" && isWisprListening) {
+        if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+        setIsWisprListening(false);
+        setScreen("idle");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isWisprListening, photoModalOpen, settingsOpen, startWisprListening]);
+
   const handleMicClick = useCallback(() => {
+    if (isWisprListening) {
+      handleWisprSubmitNow();
+      return;
+    }
     if (screen === "listening") {
       void stopListening();
     } else {
       void startListening();
     }
-  }, [screen, startListening, stopListening]);
+  }, [handleWisprSubmitNow, isWisprListening, screen, startListening, stopListening]);
 
   const handleLanguageChange = useCallback(
     (newLang: SupportedLanguage) => {
@@ -450,14 +513,14 @@ export default function VoiceSafetyApp({
             <VoiceStageCard
               language={language}
               isListening={screen === "listening"}
+              isWisprListening={isWisprListening}
               isProcessing={screen === "processing"}
               transcript={transcript}
               errorMessage={errorMessage}
-              wisprDesktopMode={wisprDesktopMode}
-              onToggleWisprDesktopMode={() =>
-                setWisprDesktopMode((prev) => !prev)
-              }
               onMicClick={handleMicClick}
+              onStartWisprMode={startWisprListening}
+              onWisprTextChange={handleWisprTextChange}
+              onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
             />
           </div>
@@ -469,8 +532,7 @@ export default function VoiceSafetyApp({
             transcript={transcript}
             result={result}
             isSpeaking={isSpeaking}
-            wisprDesktopMode={wisprDesktopMode}
-            onWisprQuery={handleTryChip}
+            onStartWisprMode={startWisprListening}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
