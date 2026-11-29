@@ -9,7 +9,33 @@ import type {
   SupportedLanguage,
 } from "./types";
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-flash-latest",
+  "gemini-3.5-flash",
+];
+
+async function callGemini(body: unknown, apiKey: string) {
+  let lastError = "Gemini request failed";
+  for (const model of GEMINI_MODELS) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }
+    );
+    if (res.ok) {
+      return res.json();
+    }
+    lastError = `Gemini HTTP ${res.status} (${model})`;
+    if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+      throw new Error(lastError);
+    }
+  }
+  throw new Error(lastError);
+}
 
 export function resolveGeminiKey(overrideKey?: string | null): string | null {
   const candidate = overrideKey?.trim() || process.env.GEMINI_API_KEY?.trim();
@@ -75,27 +101,17 @@ Rules:
 - If the user reports poisoning symptoms (chakkar, dizziness, ulti, vomiting, burning, breathing trouble, swallowed), set is_emergency = true.
 - Write spoken_summary in ${languageName(language)}, under 70 words, warm and direct, ready to be read aloud by text-to-speech.`;
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+  const data = await callGemini(
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Farmer said: "${transcript}"` }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
-        },
-      }),
-    }
+      contents: [{ parts: [{ text: `Farmer said: "${transcript}"` }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.1,
+      },
+    },
+    apiKey
   );
-
-  if (!res.ok) {
-    throw new Error(`Gemini HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
   const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
   const parsed = JSON.parse(rawText);
 
@@ -140,39 +156,29 @@ export async function transcribeAudioWithGemini(
     throw new Error("GEMINI_API_KEY not configured");
   }
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+  const data = await callGemini(
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: `Transcribe this Indian farmer's voice query accurately in ${languageName(
-                  language
-                )}. Keep pesticide chemical or brand names recognizable. Return ONLY the transcript text.`,
+      contents: [
+        {
+          parts: [
+            {
+              text: `Transcribe this Indian farmer's voice query accurately in ${languageName(
+                language
+              )}. Keep pesticide chemical or brand names recognizable. Return ONLY the transcript text.`,
+            },
+            {
+              inlineData: {
+                mimeType,
+                data: base64Audio,
               },
-              {
-                inlineData: {
-                  mimeType,
-                  data: base64Audio,
-                },
-              },
-            ],
-          },
-        ],
-        generationConfig: { temperature: 0 },
-      }),
-    }
+            },
+          ],
+        },
+      ],
+      generationConfig: { temperature: 0 },
+    },
+    apiKey
   );
-
-  if (!res.ok) {
-    throw new Error(`Gemini Audio HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
   return (data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "").trim();
 }
 
@@ -193,45 +199,35 @@ export async function scanBottleLabelWithGemini(
     throw new Error("GEMINI_API_KEY not configured");
   }
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+  const data = await callGemini(
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              {
-                text: `Read this pesticide bottle label image. Return JSON ONLY:
+      contents: [
+        {
+          parts: [
+            {
+              text: `Read this pesticide bottle label image. Return JSON ONLY:
 {
   "chemicalName": string | null,
   "brandName": string | null,
   "detectedText": string
 }`,
+            },
+            {
+              inlineData: {
+                mimeType,
+                data: base64Image,
               },
-              {
-                inlineData: {
-                  mimeType,
-                  data: base64Image,
-                },
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.1,
+            },
+          ],
         },
-      }),
-    }
+      ],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.1,
+      },
+    },
+    apiKey
   );
-
-  if (!res.ok) {
-    throw new Error(`Gemini Vision HTTP ${res.status}`);
-  }
-
-  const data = await res.json();
   const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
   return JSON.parse(rawText);
 }
