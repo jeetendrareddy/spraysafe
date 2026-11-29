@@ -83,7 +83,7 @@ export interface UiStrings {
 
 export const UI_STRINGS: Record<SupportedLanguage, UiStrings> = {
   "en-IN": {
-    brandName: "ZehreenSe Bacho",
+    brandName: "SpraySafe",
     tagline: "Your safety, your voice",
     voiceLanguageLabel: "Voice language",
     eyebrow: "VOICE-FIRST PESTICIDE SAFETY",
@@ -183,7 +183,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UiStrings> = {
     },
   },
   "hi-IN": {
-    brandName: "ज़हरीनसे बचो",
+    brandName: "SpraySafe",
     tagline: "आपकी सुरक्षा, आपकी आवाज़",
     voiceLanguageLabel: "आवाज़ की भाषा",
     eyebrow: "आवाज़ से कीटनाशक सुरक्षा",
@@ -277,7 +277,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UiStrings> = {
     },
   },
   "mr-IN": {
-    brandName: "ज़हरीनसे बचो",
+    brandName: "SpraySafe",
     tagline: "तुमची सुरक्षा, तुमचा आवाज",
     voiceLanguageLabel: "आवाजाची भाषा",
     eyebrow: "आवाजातून कीटकनाशक सुरक्षा",
@@ -371,7 +371,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UiStrings> = {
     },
   },
   "te-IN": {
-    brandName: "జహ్రీన్‌సే బచో",
+    brandName: "SpraySafe",
     tagline: "మీ భద్రత, మీ గొంతు",
     voiceLanguageLabel: "మాట భాష",
     eyebrow: "వాయిస్ ఆధారిత పురుగుమందు భద్రత",
@@ -465,7 +465,7 @@ export const UI_STRINGS: Record<SupportedLanguage, UiStrings> = {
     },
   },
   "pa-IN": {
-    brandName: "ਜ਼ਹਰੀਨਸੇ ਬਚੋ",
+    brandName: "SpraySafe",
     tagline: "ਤੁਹਾਡੀ ਸੁਰੱਖਿਆ, ਤੁਹਾਡੀ ਆਵਾਜ਼",
     voiceLanguageLabel: "ਆਵਾਜ਼ ਦੀ ਭਾਸ਼ਾ",
     eyebrow: "ਆਵਾਜ਼ ਨਾਲ ਕੀਟਨਾਸ਼ਕ ਸੁਰੱਖਿਆ",

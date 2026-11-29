@@ -1,8 +1,8 @@
 {
-  "name": "zehreense-bacho",
+  "name": "spraysafe",
   "version": "1.0.0",
   "private": true,
-  "description": "ZehreenSe Bacho — Voice-first pesticide safety companion for Indian farmers",
+  "description": "SpraySafe — Voice-first pesticide safety companion for Indian farmers",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

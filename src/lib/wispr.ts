@@ -65,7 +65,7 @@ export async function transcribeWithWispr(
       language: toIso639(language),
       context: {
         app: {
-          name: "ZehreenSeBacho",
+          name: "SpraySafe",
           type: "ai",
         },
         dictionary_context: dictionaryContext,

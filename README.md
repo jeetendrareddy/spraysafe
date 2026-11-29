@@ -1,6 +1,6 @@
-# ZehreenSe Bacho — Voice-First Pesticide Safety Guard
+# SpraySafe — Voice-First Pesticide Safety Guard
 
-**ZehreenSe Bacho** (*"Stay Safe from Poison"*) is a voice-first safety companion built for Indian smallholder farmers. Farmers tap one microphone button, speak a pesticide name or local slang in **English, Hindi, Marathi, Telugu, or Punjabi**, and immediately hear safe dilution ratios, protective gear (PPE), re-entry intervals, harvest wait times (PHI), and life-saving emergency antidote instructions.
+**SpraySafe** is a voice-first safety companion built for Indian smallholder farmers. Farmers tap one microphone button, speak a pesticide name or local slang in **English, Hindi, Marathi, Telugu, or Punjabi**, and immediately hear safe dilution ratios, protective gear (PPE), re-entry intervals, harvest wait times (PHI), and life-saving emergency antidote instructions.
 
 ## Quick Start with Docker (Zero API Keys Required)
 

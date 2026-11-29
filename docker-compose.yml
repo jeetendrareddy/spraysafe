@@ -1,5 +1,7 @@
 services:
   app:
+    image: spraysafe:latest
+    container_name: spraysafe-app
     build:
       context: .
       dockerfile: Dockerfile
