@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, Sparkles } from "lucide-react";
 import { SUPPORTED_LANGUAGES, UI_STRINGS } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/lib/types";
 import MicButton from "./MicButton";
@@ -11,6 +12,8 @@ interface VoiceStageCardProps {
   isProcessing: boolean;
   transcript: string;
   errorMessage: string | null;
+  wisprDesktopMode: boolean;
+  onToggleWisprDesktopMode: () => void;
   onMicClick: () => void;
   onTryQuery: (queryText: string) => void;
 }
@@ -21,12 +24,44 @@ export default function VoiceStageCard({
   isProcessing,
   transcript,
   errorMessage,
+  wisprDesktopMode,
+  onToggleWisprDesktopMode,
   onMicClick,
   onTryQuery,
 }: VoiceStageCardProps) {
   const t = UI_STRINGS[language];
   const langName =
     SUPPORTED_LANGUAGES.find((l) => l.code === language)?.pillLabel ?? "English";
+
+  const [dictationText, setDictationText] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (wisprDesktopMode && !isListening && !isProcessing) {
+      inputRef.current?.focus();
+    }
+  }, [wisprDesktopMode, isListening, isProcessing]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleDictationChange = (value: string) => {
+    setDictationText(value);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (!value.trim()) return;
+
+    timerRef.current = setTimeout(() => {
+      const cleaned = value.trim();
+      if (cleaned) {
+        setDictationText("");
+        onTryQuery(cleaned);
+      }
+    }, 700);
+  };
 
   return (
     <div className="w-full rounded-none bg-transparent px-2 py-4 md:rounded-3xl md:border md:border-gray-200/80 md:bg-white md:p-8 md:shadow-lg md:shadow-gray-900/5">
@@ -137,6 +172,54 @@ export default function VoiceStageCard({
                 ))}
               </div>
             </>
+
+            {/* Wispr Flow Desktop (Win + Ctrl) Bridge */}
+            <div className="mt-5 w-full max-w-md">
+              <button
+                type="button"
+                onClick={onToggleWisprDesktopMode}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                  wisprDesktopMode
+                    ? "border-brand-cta bg-emerald-50 text-brand"
+                    : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {wisprDesktopMode
+                    ? "Wispr Flow Desktop (Win + Ctrl): ON"
+                    : "Use Wispr Flow Desktop (Win + Ctrl)"}
+                </span>
+              </button>
+
+              {wisprDesktopMode && (
+                <div className="mt-3 rounded-2xl border-2 border-brand-cta/60 bg-emerald-50/40 p-3 text-left">
+                  <label
+                    htmlFor="wispr-desktop-capture"
+                    className="block text-[11px] font-bold uppercase tracking-wide text-brand"
+                  >
+                    Press Win + Ctrl and speak (auto-submits)
+                  </label>
+                  <input
+                    id="wispr-desktop-capture"
+                    ref={inputRef}
+                    type="text"
+                    value={dictationText}
+                    onChange={(e) => handleDictationChange(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && dictationText.trim()) {
+                        if (timerRef.current) clearTimeout(timerRef.current);
+                        const cleaned = dictationText.trim();
+                        setDictationText("");
+                        onTryQuery(cleaned);
+                      }
+                    }}
+                    placeholder="Waiting for Wispr Flow dictation..."
+                    className="mt-1.5 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-cta focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
 
             <p className="mt-6 text-xs font-medium text-gray-400 md:hidden">
               {t.mobileFooterTag}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Ban,
@@ -19,6 +20,8 @@ interface ResponseCardProps {
   transcript: string;
   result: QueryResult;
   isSpeaking: boolean;
+  wisprDesktopMode: boolean;
+  onWisprQuery: (queryText: string) => void;
   onRepeatAudio: () => void;
   onTriggerEmergency: () => void;
   onAskAnother: () => void;
@@ -55,10 +58,41 @@ export default function ResponseCard({
   transcript,
   result,
   isSpeaking,
+  wisprDesktopMode,
+  onWisprQuery,
   onRepeatAudio,
   onTriggerEmergency,
   onAskAnother,
 }: ResponseCardProps) {
+  const [followUpText, setFollowUpText] = useState("");
+  const followUpRef = useRef<HTMLInputElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (wisprDesktopMode && !isSpeaking) {
+      followUpRef.current?.focus();
+    }
+  }, [wisprDesktopMode, isSpeaking]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleFollowUpChange = (value: string) => {
+    setFollowUpText(value);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    if (!value.trim()) return;
+    timerRef.current = setTimeout(() => {
+      const cleaned = value.trim();
+      if (cleaned) {
+        setFollowUpText("");
+        onWisprQuery(cleaned);
+      }
+    }, 700);
+  };
+
   const pesticide = result.pesticide;
   if (!pesticide) return null;
 
@@ -259,6 +293,35 @@ export default function ResponseCard({
           {t.askAnotherQuestion}
         </span>
       </div>
+
+      {/* Follow-up Wispr Flow Desktop (Win + Ctrl) Capture */}
+      {wisprDesktopMode && (
+        <div className="mt-5 rounded-2xl border-2 border-brand-cta/50 bg-emerald-50/50 p-3">
+          <label
+            htmlFor="wispr-followup-capture"
+            className="block text-[11px] font-bold uppercase tracking-wide text-brand"
+          >
+            Press Win + Ctrl for follow-up or emergency
+          </label>
+          <input
+            id="wispr-followup-capture"
+            ref={followUpRef}
+            type="text"
+            value={followUpText}
+            onChange={(e) => handleFollowUpChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && followUpText.trim()) {
+                if (timerRef.current) clearTimeout(timerRef.current);
+                const cleaned = followUpText.trim();
+                setFollowUpText("");
+                onWisprQuery(cleaned);
+              }
+            }}
+            placeholder="Waiting for Wispr Flow dictation..."
+            className="mt-1.5 w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-brand-cta focus:outline-none"
+          />
+        </div>
+      )}
     </div>
   );
 }

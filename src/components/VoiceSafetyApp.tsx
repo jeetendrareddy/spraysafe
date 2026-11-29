@@ -51,6 +51,7 @@ export default function VoiceSafetyApp({
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
+  const [wisprDesktopMode, setWisprDesktopMode] = useState(false);
 
   const [geminiOverrideKey, setGeminiOverrideKey] = useState("");
   const [wisprOverrideKey, setWisprOverrideKey] = useState("");
@@ -452,6 +453,10 @@ export default function VoiceSafetyApp({
               isProcessing={screen === "processing"}
               transcript={transcript}
               errorMessage={errorMessage}
+              wisprDesktopMode={wisprDesktopMode}
+              onToggleWisprDesktopMode={() =>
+                setWisprDesktopMode((prev) => !prev)
+              }
               onMicClick={handleMicClick}
               onTryQuery={handleTryChip}
             />
@@ -464,6 +469,8 @@ export default function VoiceSafetyApp({
             transcript={transcript}
             result={result}
             isSpeaking={isSpeaking}
+            wisprDesktopMode={wisprDesktopMode}
+            onWisprQuery={handleTryChip}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
