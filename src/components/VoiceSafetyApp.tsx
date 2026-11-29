@@ -75,9 +75,8 @@ export default function VoiceSafetyApp({
   const useServerStt =
     initialCapabilities.wisprConfigured ||
     wisprOverrideKey.trim().length > 0 ||
-    (!browserSttSupported &&
-      (initialCapabilities.geminiConfigured ||
-        geminiOverrideKey.trim().length > 0));
+    initialCapabilities.geminiConfigured ||
+    geminiOverrideKey.trim().length > 0;
 
   const playVoice = useCallback(
     async (text: string, langOverride?: SupportedLanguage) => {
@@ -226,7 +225,6 @@ export default function VoiceSafetyApp({
   ]);
 
   const startListening = useCallback(async () => {
-    unlockSpeechSynthesis();
     stopSpeaking();
     setErrorMessage(null);
     setTranscript("");
@@ -238,16 +236,20 @@ export default function VoiceSafetyApp({
         wavRecorderRef.current = recorder;
         await recorder.start();
         setScreen("listening");
-      } catch {
+      } catch (err) {
         wavRecorderRef.current = null;
-        showErrorToast();
+        const msg =
+          err instanceof Error && err.name === "NotAllowedError"
+            ? "Microphone permission denied. Please allow mic access in your browser."
+            : "Could not access microphone. Check mic connection or browser permissions.";
+        showErrorToast(msg);
       }
       return;
     }
 
     if (!isBrowserSpeechSupported()) {
       showErrorToast(
-        "Voice mic requires Chrome/Edge or a Wispr/Gemini API key. Use the 'Try:' chips below!"
+        "Browser voice recognition is not supported in this browser. Open in Google Chrome / Edge, add a Gemini/Wispr key in Settings, or tap a 'Try:' chip below."
       );
       return;
     }
@@ -266,6 +268,7 @@ export default function VoiceSafetyApp({
 
           if (isFinal && !finalized) {
             finalized = true;
+            unlockSpeechSynthesis();
             if (confidence > 0 && confidence < 0.35 && text.length < 3) {
               showErrorToast();
               return;
@@ -273,25 +276,48 @@ export default function VoiceSafetyApp({
             void submitTranscript(text);
           }
         },
-        () => {
+        (errorCode) => {
           if (!finalized) {
             finalized = true;
-            showErrorToast();
+            if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
+              showErrorToast(
+                "Microphone permission blocked. Allow mic access in your browser address bar and try again."
+              );
+            } else if (errorCode === "audio-capture") {
+              showErrorToast(
+                "No microphone found. Check Windows microphone settings or connect a mic."
+              );
+            } else if (errorCode === "network") {
+              showErrorToast(
+                "Browser speech service unreachable (common in Brave/firewalls). Add a Gemini key in Settings or tap a 'Try:' chip below."
+              );
+            } else if (errorCode === "no-speech") {
+              showErrorToast();
+            } else {
+              showErrorToast(
+                `Mic stopped (${errorCode}). Try Google Chrome, add a Gemini key in Settings, or tap a 'Try:' chip below.`
+              );
+            }
           }
         },
         () => {
           if (!finalized) {
             finalized = true;
             if (latestTranscriptRef.current.trim()) {
+              unlockSpeechSynthesis();
               void submitTranscript(latestTranscriptRef.current);
             } else {
-              showErrorToast();
+              showErrorToast(
+                "Mic ended without speech. Ensure you're in Google Chrome with mic allowed, or add a Gemini key in Settings."
+              );
             }
           }
         }
       );
-    } catch {
-      showErrorToast();
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : "Could not start microphone.";
+      showErrorToast(msg);
     }
   }, [language, showErrorToast, submitTranscript, useServerStt]);
 

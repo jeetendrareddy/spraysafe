@@ -98,47 +98,45 @@ export default function VoiceStageCard({
               {t.tapMicAndSpeak}
             </p>
 
-            {/* Suggestion chips (hidden when error toast is visible, matching Figma) */}
-            {!errorMessage && (
-              <>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:hidden">
-                  {t.tryChipsMobile.map((chip, idx) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() =>
-                        onTryQuery(
-                          idx === 0
-                            ? "Monocrotophos 15 litre tank"
-                            : "Monocrotophos harvest wait"
-                        )
-                      }
-                      className="min-h-[38px] rounded-full bg-brand-tint px-3.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-200/70"
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-5 hidden flex-wrap items-center justify-center gap-2.5 md:flex">
-                  {t.tryChipsDesktop.map((chip, idx) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() =>
-                        onTryQuery(
-                          idx === 0
-                            ? "Monocrotophos 15 litre tank"
-                            : "Monocrotophos PPE for spraying"
-                        )
-                      }
-                      className="min-h-[38px] rounded-full bg-brand-tint px-3.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-200/70"
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
+            {/* Suggestion chips */}
+            <>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:hidden">
+                {t.tryChipsMobile.map((chip, idx) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() =>
+                      onTryQuery(
+                        idx === 0
+                          ? "Monocrotophos 15 litre tank"
+                          : "Monocrotophos harvest wait"
+                      )
+                    }
+                    className="min-h-[38px] rounded-full bg-brand-tint px-3.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-200/70"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-5 hidden flex-wrap items-center justify-center gap-2.5 md:flex">
+                {t.tryChipsDesktop.map((chip, idx) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() =>
+                      onTryQuery(
+                        idx === 0
+                          ? "Monocrotophos 15 litre tank"
+                          : "Monocrotophos PPE for spraying"
+                      )
+                    }
+                    className="min-h-[38px] rounded-full bg-brand-tint px-3.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-200/70"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </>
 
             <p className="mt-6 text-xs font-medium text-gray-400 md:hidden">
               {t.mobileFooterTag}

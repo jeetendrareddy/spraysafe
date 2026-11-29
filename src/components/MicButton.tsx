@@ -36,14 +36,14 @@ export default function MicButton({
   return (
     <div className="relative inline-flex items-center justify-center">
       {!isListening && !isProcessing && size === "lg" && (
-        <span className="absolute -inset-3 rounded-full bg-emerald-200/60" />
+        <span className="pointer-events-none absolute -inset-3 rounded-full bg-emerald-200/60" />
       )}
 
       {isListening && (
         <>
-          <span className="animate-ripple-1 absolute -inset-3 rounded-full bg-red-400/35" />
-          <span className="animate-ripple-2 absolute -inset-3 rounded-full bg-red-400/30" />
-          <span className="animate-ripple-3 absolute -inset-3 rounded-full bg-red-400/25" />
+          <span className="animate-ripple-1 pointer-events-none absolute -inset-3 rounded-full bg-red-400/35" />
+          <span className="animate-ripple-2 pointer-events-none absolute -inset-3 rounded-full bg-red-400/30" />
+          <span className="animate-ripple-3 pointer-events-none absolute -inset-3 rounded-full bg-red-400/25" />
         </>
       )}
 
@@ -52,7 +52,7 @@ export default function MicButton({
         onClick={onClick}
         disabled={isProcessing}
         aria-label={ariaLabel}
-        className={`relative z-10 flex items-center justify-center rounded-full text-white transition-transform active:scale-95 ${dim} ${bgClass}`}
+        className={`relative z-10 flex cursor-pointer items-center justify-center rounded-full text-white transition-transform active:scale-95 ${dim} ${bgClass}`}
       >
         {isProcessing ? (
           <Loader2 className={`${iconSize} animate-spin`} />
