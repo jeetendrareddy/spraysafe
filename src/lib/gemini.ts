@@ -18,20 +18,25 @@ const GEMINI_MODELS = [
 async function callGemini(body: unknown, apiKey: string) {
   let lastError = "Gemini request failed";
   for (const model of GEMINI_MODELS) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(25000),
+        }
+      );
+      if (res.ok) {
+        return res.json();
       }
-    );
-    if (res.ok) {
-      return res.json();
-    }
-    lastError = `Gemini HTTP ${res.status} (${model})`;
-    if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
-      throw new Error(lastError);
+      lastError = `Gemini HTTP ${res.status} (${model})`;
+      if (res.status !== 404 && res.status !== 503 && res.status !== 429) {
+        throw new Error(lastError);
+      }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
     }
   }
   throw new Error(lastError);

@@ -49,6 +49,28 @@ export default function PhotoScanModal({
   const [scanning, setScanning] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const compressImage = (dataUrl: string): Promise<string> =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl.split(",")[1]);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.8);
+        resolve(compressed.split(",")[1]);
+      };
+      img.onerror = () => resolve(dataUrl.split(",")[1]);
+      img.src = dataUrl;
+    });
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -57,7 +79,7 @@ export default function PhotoScanModal({
     reader.onload = async () => {
       const dataUrl = reader.result as string;
       setPreviewUrl(dataUrl);
-      const base64 = dataUrl.split(",")[1];
+      const base64 = await compressImage(dataUrl);
       setScanning(true);
       setStatusMessage(null);
 
@@ -74,7 +96,7 @@ export default function PhotoScanModal({
           headers,
           body: JSON.stringify({
             imageBase64: base64,
-            mimeType: file.type || "image/jpeg",
+            mimeType: "image/jpeg",
             language,
           }),
         });
