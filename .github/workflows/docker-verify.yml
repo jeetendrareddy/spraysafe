@@ -1,0 +1,35 @@
+name: Docker Compose Verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build and start with Docker Compose (no .env, no keys)
+        run: docker compose up --build -d
+
+      - name: Wait for app on port 3000
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/health > /dev/null; then
+              echo "App is healthy!"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://localhost:3000 > /dev/null
+          curl -sf http://localhost:3000/api/health
+          curl -sf -X POST http://localhost:3000/api/process-query \
+            -H "Content-Type: application/json" \
+            -d '{"transcript":"Monocrotophos 30 litre tank","language":"hi-IN"}'
+
+      - name: Tear down
+        if: always()
+        run: docker compose down
