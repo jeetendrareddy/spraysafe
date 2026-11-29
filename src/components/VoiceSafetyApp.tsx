@@ -343,6 +343,19 @@ export default function VoiceSafetyApp({
     }
   }, [language, showErrorToast, stopListening, submitTranscript, useServerStt]);
 
+  const cancelListening = useCallback(() => {
+    if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+    recognitionRef.current?.abort();
+    if (wavRecorderRef.current) {
+      void wavRecorderRef.current.stopAndGetBase64Wav().catch(() => {});
+      wavRecorderRef.current = null;
+    }
+    setIsWisprListening(false);
+    setTranscript("");
+    latestTranscriptRef.current = "";
+    setScreen("idle");
+  }, []);
+
   const startWisprListening = useCallback(() => {
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
@@ -352,6 +365,15 @@ export default function VoiceSafetyApp({
     setIsWisprListening(true);
     setScreen("listening");
   }, []);
+
+  // Auto-cancel Wispr listening if closed externally or idle for 18s with no text
+  useEffect(() => {
+    if (!isWisprListening || transcript.trim().length > 0) return;
+    const t = setTimeout(() => {
+      cancelListening();
+    }, 18000);
+    return () => clearTimeout(t);
+  }, [cancelListening, isWisprListening, transcript]);
 
   const handleWisprSubmitNow = useCallback(() => {
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
@@ -389,17 +411,19 @@ export default function VoiceSafetyApp({
         (e.ctrlKey && e.key === "Meta") ||
         (e.metaKey && e.key === "Control");
 
-      if (isWinCtrl && !isWisprListening) {
-        startWisprListening();
-      } else if (e.key === "Escape" && isWisprListening) {
-        if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
-        setIsWisprListening(false);
-        setScreen("idle");
+      if (isWinCtrl) {
+        if (!isWisprListening) {
+          startWisprListening();
+        } else if (!latestTranscriptRef.current.trim()) {
+          cancelListening();
+        }
+      } else if (e.key === "Escape" && (isWisprListening || screen === "listening")) {
+        cancelListening();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isWisprListening, photoModalOpen, settingsOpen, startWisprListening]);
+  }, [cancelListening, isWisprListening, photoModalOpen, screen, settingsOpen, startWisprListening]);
 
   const handleMicClick = useCallback(() => {
     if (isWisprListening) {
@@ -518,6 +542,7 @@ export default function VoiceSafetyApp({
               transcript={transcript}
               errorMessage={errorMessage}
               onMicClick={handleMicClick}
+              onCancelListening={cancelListening}
               onStartWisprMode={startWisprListening}
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}

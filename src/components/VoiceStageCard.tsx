@@ -14,6 +14,7 @@ interface VoiceStageCardProps {
   transcript: string;
   errorMessage: string | null;
   onMicClick: () => void;
+  onCancelListening: () => void;
   onStartWisprMode: () => void;
   onWisprTextChange: (text: string) => void;
   onWisprSubmitNow: () => void;
@@ -28,6 +29,7 @@ export default function VoiceStageCard({
   transcript,
   errorMessage,
   onMicClick,
+  onCancelListening,
   onStartWisprMode,
   onWisprTextChange,
   onWisprSubmitNow,
@@ -119,9 +121,18 @@ export default function VoiceStageCard({
 
             {/* Live Transcript Box — acts as direct Wispr Flow target when in Wispr mode */}
             <div className="mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left">
-              <p className="text-[11px] font-medium text-gray-500">
-                {t.youAreSaying}
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-medium text-gray-500">
+                  {t.youAreSaying}
+                </p>
+                <button
+                  type="button"
+                  onClick={onCancelListening}
+                  className="text-xs font-semibold text-gray-600 underline hover:text-gray-900"
+                >
+                  Cancel
+                </button>
+              </div>
               {isWisprListening ? (
                 <input
                   ref={wisprInputRef}

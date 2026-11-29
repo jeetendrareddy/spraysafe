@@ -1,5 +1,5 @@
 import pesticidesData from "@/data/pesticides.json";
-import { findPesticideByName } from "./pesticide-matcher";
+import { findPesticide, findPesticideByName } from "./pesticide-matcher";
 import { buildTemplateResponse } from "./response-builder";
 import { calculateTankDosage } from "./tank-calculator";
 import type {
@@ -121,7 +121,11 @@ Rules:
   const parsed = JSON.parse(rawText);
 
   const matched =
-    (parsed.pesticide_name ? findPesticideByName(parsed.pesticide_name) : null) ??
+    (parsed.pesticide_name
+      ? findPesticideByName(parsed.pesticide_name) ??
+        findPesticide(parsed.pesticide_name).match
+      : null) ??
+    findPesticide(transcript).match ??
     (lastPesticideName ? findPesticideByName(lastPesticideName) : null);
 
   const tank = matched
@@ -161,6 +165,9 @@ export async function transcribeAudioWithGemini(
     throw new Error("GEMINI_API_KEY not configured");
   }
 
+  const pesticides = pesticidesData.pesticides as Pesticide[];
+  const chemNames = pesticides.map((p) => p.name).join(", ");
+
   const data = await callGemini(
     {
       contents: [
@@ -169,7 +176,7 @@ export async function transcribeAudioWithGemini(
             {
               text: `Transcribe this Indian farmer's voice query accurately in ${languageName(
                 language
-              )}. Keep pesticide chemical or brand names recognizable. Return ONLY the transcript text.`,
+              )}. The speaker is likely asking about one of these Indian pesticides (snap phonetic pronunciations to the closest name if heard): ${chemNames}. Also preserve tank sizes (e.g. 15 litre) or symptoms (chakkar, ulti, dizzy). Return ONLY the transcript text.`,
             },
             {
               inlineData: {

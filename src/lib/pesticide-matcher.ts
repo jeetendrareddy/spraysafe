@@ -71,11 +71,14 @@ export function findPesticide(transcript: string): MatchResult {
     }
   }
 
-  // 3. Fuzzy Levenshtein matching across tokens and adjacent 2-word bigrams
-  const tokens = phoneticTranscript.split(/\s+/).filter((t) => t.length >= 3);
-  const probes = [...tokens];
+  // 3. Fuzzy Levenshtein matching across 1-word, 2-word, and 3-word probes
+  const tokens = phoneticTranscript.split(/\s+/).filter((t) => t.length >= 2);
+  const probes = [...tokens.filter((t) => t.length >= 3)];
   for (let i = 0; i < tokens.length - 1; i++) {
     probes.push(tokens[i] + tokens[i + 1]);
+  }
+  for (let i = 0; i < tokens.length - 2; i++) {
+    probes.push(tokens[i] + tokens[i + 1] + tokens[i + 2]);
   }
 
   const scored: { pesticide: Pesticide; ratio: number; distance: number }[] = [];
@@ -90,7 +93,13 @@ export function findPesticide(transcript: string): MatchResult {
 
     for (const target of targets) {
       for (const probe of probes) {
-        if (Math.abs(probe.length - target.length) > 4) continue;
+        // Prefix stem match for long chemical names (e.g. "monokroto" -> "monokrotofos")
+        if (probe.length >= 6 && target.startsWith(probe)) {
+          bestRatio = Math.min(bestRatio, 0.12);
+          bestDist = Math.min(bestDist, 1);
+          continue;
+        }
+        if (Math.abs(probe.length - target.length) > 5) continue;
         const dist = levenshtein(probe, target);
         const ratio = dist / Math.max(target.length, probe.length);
         if (ratio < bestRatio) {
@@ -100,7 +109,7 @@ export function findPesticide(transcript: string): MatchResult {
       }
     }
 
-    if (bestRatio <= 0.3 && bestDist <= 3) {
+    if (bestRatio <= 0.38 && bestDist <= 4) {
       scored.push({ pesticide: p, ratio: bestRatio, distance: bestDist });
     }
   }
