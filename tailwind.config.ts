@@ -24,10 +24,12 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-inter)",
-          "var(--font-noto-devanagari)",
-          "var(--font-noto-telugu)",
-          "var(--font-noto-gurmukhi)",
+          "Inter",
+          "Noto Sans Devanagari",
+          "Noto Sans Telugu",
+          "Noto Sans Gurmukhi",
+          "Nirmala UI",
+          "Mangal",
           "system-ui",
           "sans-serif",
         ],
