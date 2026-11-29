@@ -51,6 +51,13 @@ export async function POST(request: NextRequest) {
         });
       } catch (err) {
         console.warn("Gemini audio transcription failed:", err);
+        return NextResponse.json({
+          transcript: "",
+          provider: "gemini",
+          keyNotSet: false,
+          message:
+            "Gemini audio transcription timed out or was busy. Please speak again or tap a 'Try:' chip below.",
+        });
       }
     }
 

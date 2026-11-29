@@ -180,10 +180,18 @@ export default function VoiceSafetyApp({
 
   const stopListening = useCallback(async () => {
     if (wavRecorderRef.current) {
+      const recorder = wavRecorderRef.current;
+      wavRecorderRef.current = null;
+      const heardSound = recorder.getHeardSound();
       setScreen("processing");
       try {
-        const base64Wav = await wavRecorderRef.current.stopAndGetBase64Wav();
-        wavRecorderRef.current = null;
+        const base64Wav = await recorder.stopAndGetBase64Wav();
+        if (!heardSound) {
+          showErrorToast(
+            "No sound detected from your microphone. Check if your mic is muted or if 'Virtual Audio Cable' is selected instead of Realtek Mic in Windows Sound Settings."
+          );
+          return;
+        }
         const headers: Record<string, string> = {
           "Content-Type": "application/json",
         };
@@ -209,7 +217,6 @@ export default function VoiceSafetyApp({
           showErrorToast(data.message);
         }
       } catch {
-        wavRecorderRef.current = null;
         showErrorToast();
       }
       return;
@@ -234,8 +241,21 @@ export default function VoiceSafetyApp({
       try {
         const recorder = new WavAudioRecorder();
         wavRecorderRef.current = recorder;
-        await recorder.start();
         setScreen("listening");
+        await recorder.start({
+          onLevel: (lvl, heard) => {
+            if (heard) {
+              setTranscript(
+                `Hearing your voice${".".repeat(Math.max(1, Math.ceil(lvl * 3)))} (tap red button when done)`
+              );
+            } else {
+              setTranscript("Speak now... (waiting for mic audio)");
+            }
+          },
+          onAutoStop: () => {
+            void stopListening();
+          },
+        });
       } catch (err) {
         wavRecorderRef.current = null;
         const msg =
@@ -319,7 +339,7 @@ export default function VoiceSafetyApp({
         err instanceof Error ? err.message : "Could not start microphone.";
       showErrorToast(msg);
     }
-  }, [language, showErrorToast, submitTranscript, useServerStt]);
+  }, [language, showErrorToast, stopListening, submitTranscript, useServerStt]);
 
   const handleMicClick = useCallback(() => {
     if (screen === "listening") {

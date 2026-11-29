@@ -10,9 +10,9 @@ import type {
 } from "./types";
 
 const GEMINI_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-flash-latest",
   "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
 ];
 
 async function callGemini(body: unknown, apiKey: string) {
@@ -25,7 +25,7 @@ async function callGemini(body: unknown, apiKey: string) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(25000),
+          signal: AbortSignal.timeout(10000),
         }
       );
       if (res.ok) {

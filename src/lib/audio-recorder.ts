@@ -1,29 +1,77 @@
 /**
- * Records 16kHz mono PCM WAV audio in the browser for Wispr Flow & Gemini Audio APIs.
+ * Records 16kHz mono PCM WAV audio in the browser for Wispr Flow & Gemini Audio APIs,
+ * with live RMS volume monitoring and automatic silence detection.
  */
+export interface RecorderCallbacks {
+  onLevel?: (level: number, heardSpeech: boolean) => void;
+  onAutoStop?: () => void;
+}
+
 export class WavAudioRecorder {
   private stream: MediaStream | null = null;
   private audioCtx: AudioContext | null = null;
   private processor: ScriptProcessorNode | null = null;
   private chunks: Float32Array[] = [];
+  private maxPeak = 0;
+  private stopped = false;
 
-  async start(): Promise<void> {
+  async start(callbacks?: RecorderCallbacks): Promise<void> {
     this.chunks = [];
+    this.maxPeak = 0;
+    this.stopped = false;
+
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     this.audioCtx = new AudioContext({ sampleRate: 16000 });
     const source = this.audioCtx.createMediaStreamSource(this.stream);
     this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
 
+    let heardSpeech = false;
+    let lastSpeechAt = Date.now();
+    const startedAt = Date.now();
+
     this.processor.onaudioprocess = (e) => {
+      if (this.stopped) return;
       const input = e.inputBuffer.getChannelData(0);
       this.chunks.push(new Float32Array(input));
+
+      // Compute RMS & peak volume
+      let sumSq = 0;
+      for (let i = 0; i < input.length; i++) {
+        const s = Math.abs(input[i]);
+        if (s > this.maxPeak) this.maxPeak = s;
+        sumSq += input[i] * input[i];
+      }
+      const rms = Math.sqrt(sumSq / input.length);
+      const level = Math.min(1, rms * 10);
+
+      if (rms > 0.015) {
+        heardSpeech = true;
+        lastSpeechAt = Date.now();
+      }
+
+      callbacks?.onLevel?.(level, heardSpeech);
+
+      const now = Date.now();
+      // Auto-stop 1.6s after speech ends, or max 12s safety cap
+      if (
+        (heardSpeech && now - lastSpeechAt > 1600) ||
+        now - startedAt > 12000
+      ) {
+        this.stopped = true;
+        callbacks?.onAutoStop?.();
+      }
     };
 
     source.connect(this.processor);
     this.processor.connect(this.audioCtx.destination);
   }
 
+  getHeardSound(): boolean {
+    return this.maxPeak > 0.008;
+  }
+
   async stopAndGetBase64Wav(): Promise<string> {
+    this.stopped = true;
     const sampleRate = this.audioCtx?.sampleRate ?? 16000;
     this.processor?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
