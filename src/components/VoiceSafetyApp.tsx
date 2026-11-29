@@ -63,6 +63,7 @@ export default function VoiceSafetyApp({
   const latestTranscriptRef = useRef("");
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastWinCtrlAtRef = useRef<number>(0);
 
   useEffect(() => {
     setBrowserSttSupported(isBrowserSpeechSupported());
@@ -402,20 +403,21 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
-  // Global Win + Ctrl listener: triggers the exact Listening UI for Wispr Flow Desktop
+  // Global Win + Ctrl listener: triggers Listening UI once (ignores key-repeat & push-to-talk second tap)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (settingsOpen || photoModalOpen) return;
+      if (settingsOpen || photoModalOpen || e.repeat) return;
       const isWinCtrl =
         (e.ctrlKey && e.metaKey) ||
         (e.ctrlKey && e.key === "Meta") ||
         (e.metaKey && e.key === "Control");
 
       if (isWinCtrl) {
+        const now = Date.now();
+        if (now - lastWinCtrlAtRef.current < 800) return;
+        lastWinCtrlAtRef.current = now;
         if (!isWisprListening) {
           startWisprListening();
-        } else if (!latestTranscriptRef.current.trim()) {
-          cancelListening();
         }
       } else if (e.key === "Escape" && (isWisprListening || screen === "listening")) {
         cancelListening();
