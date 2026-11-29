@@ -63,6 +63,7 @@ export default function VoiceSafetyApp({
   const latestTranscriptRef = useRef("");
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wisprReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastWinCtrlAtRef = useRef<number>(0);
 
   useEffect(() => {
@@ -346,6 +347,7 @@ export default function VoiceSafetyApp({
 
   const cancelListening = useCallback(() => {
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+    if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
     recognitionRef.current?.abort();
     if (wavRecorderRef.current) {
       void wavRecorderRef.current.stopAndGetBase64Wav().catch(() => {});
@@ -360,6 +362,7 @@ export default function VoiceSafetyApp({
   const startWisprListening = useCallback(() => {
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
+    if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
     setErrorMessage(null);
     setTranscript("");
     latestTranscriptRef.current = "";
@@ -403,7 +406,7 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
-  // Global Win + Ctrl listener: triggers Listening UI once (ignores key-repeat & push-to-talk second tap)
+  // Global Win + Ctrl listener: triggers Listening UI on press, refocuses & auto-resets on release
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (settingsOpen || photoModalOpen || e.repeat) return;
@@ -416,6 +419,10 @@ export default function VoiceSafetyApp({
         const now = Date.now();
         if (now - lastWinCtrlAtRef.current < 800) return;
         lastWinCtrlAtRef.current = now;
+        if (wisprReleaseTimerRef.current) {
+          clearTimeout(wisprReleaseTimerRef.current);
+          wisprReleaseTimerRef.current = null;
+        }
         if (!isWisprListening) {
           startWisprListening();
         }
@@ -423,8 +430,28 @@ export default function VoiceSafetyApp({
         cancelListening();
       }
     };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!isWisprListening) return;
+      if (e.key === "Control" || e.key === "Meta") {
+        // Re-focus input right when Win+Ctrl is released so Wispr Flow pastes into it
+        window.dispatchEvent(new Event("wispr-refocus"));
+        // If Wispr Flow was cancelled/stopped without pasting within 3.5s, return to Ready
+        if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
+        wisprReleaseTimerRef.current = setTimeout(() => {
+          if (!latestTranscriptRef.current.trim()) {
+            cancelListening();
+          }
+        }, 3500);
+      }
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
   }, [cancelListening, isWisprListening, photoModalOpen, screen, settingsOpen, startWisprListening]);
 
   const handleMicClick = useCallback(() => {

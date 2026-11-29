@@ -42,16 +42,19 @@ export default function VoiceStageCard({
   const wisprInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (isWisprListening) {
-      // Focus immediately and once more after Windows finishes hotkey focus handoff
-      wisprInputRef.current?.focus();
-      const t1 = setTimeout(() => wisprInputRef.current?.focus(), 120);
-      const t2 = setTimeout(() => wisprInputRef.current?.focus(), 350);
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-      };
-    }
+    if (!isWisprListening) return;
+    const focusInput = () => wisprInputRef.current?.focus();
+    focusInput();
+    const t1 = setTimeout(focusInput, 120);
+    const t2 = setTimeout(focusInput, 350);
+    window.addEventListener("focus", focusInput);
+    window.addEventListener("wispr-refocus", focusInput);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener("focus", focusInput);
+      window.removeEventListener("wispr-refocus", focusInput);
+    };
   }, [isWisprListening]);
 
   return (
