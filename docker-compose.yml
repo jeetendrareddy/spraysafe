@@ -1,3 +1,5 @@
+name: spraysafe
+
 services:
   app:
     image: spraysafe:latest
