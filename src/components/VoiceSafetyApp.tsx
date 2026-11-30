@@ -64,6 +64,9 @@ export default function VoiceSafetyApp({
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wisprCatcherRef = useRef<HTMLInputElement | null>(null);
+  const wisprCatcherTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wisprCatcherBufferRef = useRef("");
   const lastWinCtrlAtRef = useRef<number>(0);
 
   useEffect(() => {
@@ -454,6 +457,70 @@ export default function VoiceSafetyApp({
     };
   }, [cancelListening, isWisprListening, photoModalOpen, screen, settingsOpen, startWisprListening]);
 
+  // Universal Wispr Flow catcher: keeps a hidden focusable input active across all screens/shortcuts
+  // so clicking Wispr Flow's floating UI pill directly OR using any OS hotkey works on any laptop.
+  useEffect(() => {
+    if (settingsOpen || photoModalOpen || isWisprListening) return;
+
+    const focusCatcherIfSafe = () => {
+      const active = document.activeElement;
+      if (active && active !== document.body && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
+        return;
+      }
+      wisprCatcherRef.current?.focus({ preventScroll: true });
+    };
+
+    const onPointerUp = () => {
+      setTimeout(focusCatcherIfSafe, 80);
+    };
+
+    const onPaste = (e: ClipboardEvent) => {
+      const active = document.activeElement;
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && active !== wisprCatcherRef.current) {
+        return;
+      }
+      const pasted = e.clipboardData?.getData("text")?.trim();
+      if (!pasted) return;
+      e.preventDefault();
+      if (wisprCatcherRef.current) wisprCatcherRef.current.value = "";
+      wisprCatcherBufferRef.current = "";
+      stopSpeaking();
+      unlockSpeechSynthesis();
+      void submitTranscript(pasted);
+    };
+
+    const initTimer = setTimeout(focusCatcherIfSafe, 60);
+    window.addEventListener("focus", focusCatcherIfSafe);
+    window.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("paste", onPaste);
+    return () => {
+      clearTimeout(initTimer);
+      window.removeEventListener("focus", focusCatcherIfSafe);
+      window.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("paste", onPaste);
+    };
+  }, [isWisprListening, photoModalOpen, screen, settingsOpen, submitTranscript]);
+
+  const handleWisprCatcherChange = useCallback(
+    (rawValue: string) => {
+      if (!rawValue.trim()) return;
+      wisprCatcherBufferRef.current = `${wisprCatcherBufferRef.current} ${rawValue}`.trim();
+      if (wisprCatcherRef.current) {
+        wisprCatcherRef.current.value = "";
+      }
+      if (wisprCatcherTimerRef.current) clearTimeout(wisprCatcherTimerRef.current);
+      wisprCatcherTimerRef.current = setTimeout(() => {
+        const text = wisprCatcherBufferRef.current.trim();
+        wisprCatcherBufferRef.current = "";
+        if (!text) return;
+        stopSpeaking();
+        unlockSpeechSynthesis();
+        void submitTranscript(text);
+      }, 300);
+    },
+    [submitTranscript]
+  );
+
   const handleMicClick = useCallback(() => {
     if (isWisprListening) {
       handleWisprSubmitNow();
@@ -643,6 +710,18 @@ export default function VoiceSafetyApp({
           geminiOverrideKey={geminiOverrideKey}
           onClose={() => setPhotoModalOpen(false)}
           onPesticideFound={handleSelectPesticide}
+        />
+      )}
+
+      {!settingsOpen && !photoModalOpen && !isWisprListening && (
+        <input
+          ref={wisprCatcherRef}
+          type="text"
+          aria-hidden="true"
+          tabIndex={-1}
+          autoComplete="off"
+          onChange={(e) => handleWisprCatcherChange(e.target.value)}
+          className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
         />
       )}
     </div>

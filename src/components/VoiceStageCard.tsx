@@ -83,7 +83,7 @@ export default function VoiceStageCard({
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-[11px] font-semibold text-brand transition hover:bg-emerald-100"
           >
             <Sparkles className="h-3 w-3" />
-            <span>Win + Ctrl · Wispr Flow</span>
+            <span>Wispr Flow · Hotkey or UI</span>
           </button>
         )}
       </div>
@@ -118,7 +118,7 @@ export default function VoiceStageCard({
             </h3>
             <p className="mt-1 text-xs text-gray-500">
               {isWisprListening
-                ? "Speak into Wispr Flow (Win + Ctrl) — auto-submits when done"
+                ? "Speak into Wispr Flow (hotkey or floating mic) — auto-submits when done"
                 : t.listeningSubtitle}
             </p>
 
