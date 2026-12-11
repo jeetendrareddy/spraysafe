@@ -181,8 +181,12 @@ export default function VoiceStageCard({
               {t.tapMicAndSpeak}
             </p>
 
-            {/* Suggestion chips */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:hidden">
+            {/* Suggestion chips (hidden on mobile while keyboard is open so the input stays above the keyboard) */}
+            <div
+              className={`mt-5 flex-wrap items-center justify-center gap-2.5 md:hidden ${
+                isMobileKeyboardOpen ? "hidden" : "flex"
+              }`}
+            >
               {t.tryChipsMobile.map((chip, idx) => (
                 <button
                   key={chip}
@@ -237,7 +241,9 @@ export default function VoiceStageCard({
             <button
               type="button"
               onClick={handleOpenMobileKeyboardClick}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden"
+              className={`mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden ${
+                isMobileKeyboardOpen ? "hidden" : ""
+              }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>
@@ -247,7 +253,11 @@ export default function VoiceStageCard({
               </span>
             </button>
 
-            <p className="mt-5 text-xs font-medium text-gray-400 md:hidden">
+            <p
+              className={`mt-5 text-xs font-medium text-gray-400 md:hidden ${
+                isMobileKeyboardOpen ? "hidden" : ""
+              }`}
+            >
               {t.mobileFooterTag}
             </p>
             <p className="mt-5 hidden text-xs font-bold text-brand md:block">
@@ -262,7 +272,7 @@ export default function VoiceStageCard({
         <div
           className={
             (isListening && isWisprListening) || isMobileKeyboardOpen
-              ? "mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left"
+              ? "mt-4 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left md:mt-6"
               : "pointer-events-none fixed left-0 top-0 h-4 w-4 overflow-hidden opacity-0"
           }
           aria-hidden={!((isListening && isWisprListening) || isMobileKeyboardOpen)}
