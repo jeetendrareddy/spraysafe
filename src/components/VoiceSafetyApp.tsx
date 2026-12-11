@@ -64,6 +64,7 @@ export default function VoiceSafetyApp({
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const optionHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprCatcherRef = useRef<HTMLInputElement | null>(null);
   const wisprCatcherTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprCatcherBufferRef = useRef("");
@@ -363,6 +364,7 @@ export default function VoiceSafetyApp({
   }, []);
 
   const startWisprListening = useCallback(() => {
+    wisprCatcherRef.current?.focus({ preventScroll: true });
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
@@ -409,49 +411,97 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
-  // Global Win + Ctrl listener: triggers Listening UI on press, refocuses & auto-resets on release
+  // Global Wispr Flow listener: triggers Listening UI on Option + W (Mac) or Win + Ctrl (Windows)
   useEffect(() => {
+    const clearOptionHoldTimer = () => {
+      if (optionHoldTimerRef.current) {
+        clearTimeout(optionHoldTimerRef.current);
+        optionHoldTimerRef.current = null;
+      }
+    };
+
+    const triggerWisprStart = () => {
+      const now = Date.now();
+      if (now - lastWinCtrlAtRef.current < 800) return;
+      lastWinCtrlAtRef.current = now;
+      if (wisprReleaseTimerRef.current) {
+        clearTimeout(wisprReleaseTimerRef.current);
+        wisprReleaseTimerRef.current = null;
+      }
+      if (!isWisprListening) {
+        startWisprListening();
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (settingsOpen || photoModalOpen || e.repeat) return;
       const isWinCtrl =
         (e.ctrlKey && e.metaKey) ||
         (e.ctrlKey && e.key === "Meta") ||
         (e.metaKey && e.key === "Control");
+      const isOptionW =
+        e.altKey && (e.code === "KeyW" || e.key.toLowerCase() === "w");
 
-      if (isWinCtrl) {
-        const now = Date.now();
-        if (now - lastWinCtrlAtRef.current < 800) return;
-        lastWinCtrlAtRef.current = now;
-        if (wisprReleaseTimerRef.current) {
-          clearTimeout(wisprReleaseTimerRef.current);
-          wisprReleaseTimerRef.current = null;
+      if (isWinCtrl || isOptionW) {
+        clearOptionHoldTimer();
+        if (isOptionW) {
+          e.preventDefault();
         }
-        if (!isWisprListening) {
-          startWisprListening();
-        }
+        triggerWisprStart();
+      } else if (
+        e.key === "Alt" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        !isWisprListening
+      ) {
+        // On macOS, Wispr Flow's global Option+W shortcut swallows the "W" keydown at the OS level,
+        // so the browser only sees the Option ("Alt") keydown. Wait briefly to rule out other Option+<key> combos.
+        clearOptionHoldTimer();
+        optionHoldTimerRef.current = setTimeout(() => {
+          optionHoldTimerRef.current = null;
+          triggerWisprStart();
+        }, 180);
       } else if (e.key === "Escape" && (isWisprListening || screen === "listening")) {
+        clearOptionHoldTimer();
         cancelListening();
+      } else {
+        // Another key was pressed (e.g. Cmd+Option+I or Option+Arrow) — not Option+W
+        clearOptionHoldTimer();
       }
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      // Quick tap of Option+W in toggle mode (<180ms): Alt released before timer fired with no other key pressed
+      if (e.key === "Alt" && optionHoldTimerRef.current && !isWisprListening) {
+        clearOptionHoldTimer();
+        triggerWisprStart();
+        return;
+      }
+
       if (!isWisprListening) return;
-      if (e.key === "Control" || e.key === "Meta") {
-        // Re-focus input right when Win+Ctrl is released so Wispr Flow pastes into it
+      const isWinCtrlRelease = e.key === "Control" || e.key === "Meta";
+      const isOptionWRelease = e.key === "Alt" || e.code === "KeyW";
+      if (isWinCtrlRelease || isOptionWRelease) {
+        // Re-focus input right when the hotkey is released so Wispr Flow pastes into it
         window.dispatchEvent(new Event("wispr-refocus"));
-        // If Wispr Flow was cancelled/stopped without pasting within 3.5s, return to Ready
+        // If Wispr Flow was cancelled/stopped without pasting, return to Ready
         if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
-        wisprReleaseTimerRef.current = setTimeout(() => {
-          if (!latestTranscriptRef.current.trim()) {
-            cancelListening();
-          }
-        }, 3500);
+        wisprReleaseTimerRef.current = setTimeout(
+          () => {
+            if (!latestTranscriptRef.current.trim()) {
+              cancelListening();
+            }
+          },
+          isOptionWRelease ? 15000 : 3500
+        );
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     return () => {
+      clearOptionHoldTimer();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
@@ -721,7 +771,7 @@ export default function VoiceSafetyApp({
           tabIndex={-1}
           autoComplete="off"
           onChange={(e) => handleWisprCatcherChange(e.target.value)}
-          className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
+          className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0"
         />
       )}
     </div>

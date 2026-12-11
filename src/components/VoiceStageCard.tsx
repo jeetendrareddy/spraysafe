@@ -41,6 +41,11 @@ export default function VoiceStageCard({
 
   const wisprInputRef = useRef<HTMLInputElement | null>(null);
 
+  const handleStartWisprClick = () => {
+    wisprInputRef.current?.focus({ preventScroll: true });
+    onStartWisprMode();
+  };
+
   useEffect(() => {
     if (!isWisprListening) return;
     const focusInput = () => wisprInputRef.current?.focus();
@@ -79,7 +84,7 @@ export default function VoiceStageCard({
         {!isListening && (
           <button
             type="button"
-            onClick={onStartWisprMode}
+            onClick={handleStartWisprClick}
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-[11px] font-semibold text-brand transition hover:bg-emerald-100"
           >
             <Sparkles className="h-3 w-3" />
@@ -117,46 +122,40 @@ export default function VoiceStageCard({
               {isWisprListening ? "Listening via Wispr Flow..." : t.listeningTitle}
             </h3>
             <p className="mt-1 text-xs text-gray-500">
-              {isWisprListening
-                ? "Speak into Wispr Flow (hotkey or floating mic) — auto-submits when done"
-                : t.listeningSubtitle}
+              {isWisprListening ? (
+                <>
+                  <span className="hidden md:inline">
+                    Speak into Wispr Flow (hotkey or floating mic) — auto-submits when done
+                  </span>
+                  <span className="md:hidden">
+                    Tap the Wispr Flow mic on your keyboard &amp; speak
+                  </span>
+                </>
+              ) : (
+                t.listeningSubtitle
+              )}
             </p>
 
-            {/* Live Transcript Box — acts as direct Wispr Flow target when in Wispr mode */}
-            <div className="mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-medium text-gray-500">
-                  {t.youAreSaying}
-                </p>
-                <button
-                  type="button"
-                  onClick={onCancelListening}
-                  className="text-xs font-semibold text-gray-600 underline hover:text-gray-900"
-                >
-                  Cancel
-                </button>
-              </div>
-              {isWisprListening ? (
-                <input
-                  ref={wisprInputRef}
-                  type="text"
-                  autoFocus
-                  value={transcript}
-                  onChange={(e) => onWisprTextChange(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && transcript.trim()) {
-                      onWisprSubmitNow();
-                    }
-                  }}
-                  placeholder="Listening for Wispr Flow voice text..."
-                  className="mt-1 w-full bg-transparent text-sm font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none"
-                />
-              ) : (
+            {/* Live Transcript Box for standard browser/server voice */}
+            {!isWisprListening && (
+              <div className="mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-medium text-gray-500">
+                    {t.youAreSaying}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onCancelListening}
+                    className="text-xs font-semibold text-gray-600 underline hover:text-gray-900"
+                  >
+                    Cancel
+                  </button>
+                </div>
                 <p className="mt-1 min-h-[24px] text-sm font-semibold text-gray-900">
                   {transcript || "..."}
                 </p>
-              )}
-            </div>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -214,16 +213,19 @@ export default function VoiceStageCard({
             {/* Interactive Wispr Flow Indication Pill */}
             <button
               type="button"
-              onClick={onStartWisprMode}
+              onClick={handleStartWisprClick}
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>
+              <span className="hidden md:inline">
                 Or press{" "}
                 <kbd className="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-gray-800 shadow-sm">
-                  Win + Ctrl
+                  Option + W
                 </kbd>{" "}
                 to speak with Wispr Flow
+              </span>
+              <span className="md:hidden">
+                Tap to open keyboard &amp; use Wispr Flow mic
               </span>
             </button>
 
@@ -237,6 +239,45 @@ export default function VoiceStageCard({
             </p>
           </>
         )}
+
+        {/* Persistent Wispr Flow input: kept mounted so mobile tap-to-focus opens the keyboard immediately */}
+        <div
+          className={
+            isListening && isWisprListening
+              ? "mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left"
+              : "pointer-events-none fixed left-0 top-0 h-4 w-4 overflow-hidden opacity-0"
+          }
+          aria-hidden={!(isListening && isWisprListening)}
+        >
+          {isListening && isWisprListening && (
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-medium text-gray-500">
+                {t.youAreSaying}
+              </p>
+              <button
+                type="button"
+                onClick={onCancelListening}
+                className="text-xs font-semibold text-gray-600 underline hover:text-gray-900"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+          <input
+            ref={wisprInputRef}
+            type="text"
+            tabIndex={isListening && isWisprListening ? 0 : -1}
+            value={transcript}
+            onChange={(e) => onWisprTextChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && transcript.trim()) {
+                onWisprSubmitNow();
+              }
+            }}
+            placeholder="Listening for Wispr Flow voice text..."
+            className="mt-1 w-full bg-transparent text-base font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none md:text-sm"
+          />
+        </div>
       </div>
     </div>
   );

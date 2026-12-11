@@ -35,7 +35,7 @@ export default function DesktopIntroColumn({
             <div>
               <p className="text-sm font-semibold text-gray-900">{step.title}</p>
               <p className="text-xs text-gray-500">
-                {index === 0 ? `${step.desc} — or press Win + Ctrl (Wispr Flow)` : step.desc}
+                {index === 0 ? `${step.desc} — or press Option + W (Wispr Flow)` : step.desc}
               </p>
             </div>
           </li>

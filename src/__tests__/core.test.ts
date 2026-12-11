@@ -25,6 +25,11 @@ describe("pesticide-matcher", () => {
     expect(res.match?.name).toBe("Monocrotophos");
   });
 
+  it("matches Kannada transcript", () => {
+    const res = findPesticide("ಮೋನೋಕ್ರೋಟೋಫಾಸ್ ಎಷ್ಟು ಹಾಕಬೇಕು");
+    expect(res.match?.name).toBe("Monocrotophos");
+  });
+
   it("matches Indian local slang alias", () => {
     const res = findPesticide("lal dawai kitna daalu");
     expect(res.match?.name).toBe("Monocrotophos");
@@ -47,6 +52,13 @@ describe("emergency-detector", () => {
   it("detects Devanagari symptoms", () => {
     const res = detectEmergency("दवाई छिड़कने के बाद चक्कर आ रहा है");
     expect(res.isEmergency).toBe(true);
+  });
+
+  it("detects Kannada symptoms", () => {
+    const res = detectEmergency("ಸಿಂಪಡಿಸಿದ ನಂತರ ತಲೆ ಸುತ್ತು ಮತ್ತು ವಾಂತಿ ಬರುತ್ತಿದೆ");
+    expect(res.isEmergency).toBe(true);
+    expect(res.detectedSymptoms).toContain("dizziness");
+    expect(res.detectedSymptoms).toContain("vomiting");
   });
 
   it("does not trigger on normal dosage question", () => {

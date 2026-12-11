@@ -80,6 +80,17 @@ const EMERGENCY_KEYWORDS: { pattern: string; label: string }[] = [
   { pattern: "ਜ਼ਹਿਰ", label: "poisoning" },
   { pattern: "ਪੀ ਲਿਆ", label: "ingestion" },
   { pattern: "ਖਾ ਲਿਆ", label: "ingestion" },
+
+  // Kannada
+  { pattern: "ತಲೆ ಸುತ್ತು", label: "dizziness" },
+  { pattern: "ತಲೆತಿರುಗುವಿಕೆ", label: "dizziness" },
+  { pattern: "ವಾಂತಿ", label: "vomiting" },
+  { pattern: "ಉರಿ", label: "burning" },
+  { pattern: "ಉಸಿರಾಟ", label: "breathing difficulty" },
+  { pattern: "ಪ್ರಜ್ಞೆ", label: "unconscious" },
+  { pattern: "ವಿಷ", label: "poisoning" },
+  { pattern: "ಕುಡಿದ", label: "ingestion" },
+  { pattern: "ನುಂಗಿ", label: "ingestion" },
 ];
 
 export function detectEmergency(transcript: string): {

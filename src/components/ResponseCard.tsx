@@ -121,7 +121,8 @@ export default function ResponseCard({
               className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand shadow-sm transition hover:bg-white"
             >
               <Sparkles className="h-3 w-3" />
-              <span>Or press Win + Ctrl (Wispr)</span>
+              <span className="hidden md:inline">Or press Option + W (Wispr)</span>
+              <span className="md:hidden">Tap for Wispr Flow keyboard mic</span>
             </button>
           </div>
         </div>
@@ -275,7 +276,8 @@ export default function ResponseCard({
           className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand"
         >
           <Sparkles className="h-3 w-3" />
-          <span>Or press Win + Ctrl (Wispr Flow)</span>
+          <span className="hidden md:inline">Or press Option + W (Wispr Flow)</span>
+          <span className="md:hidden">Tap to use Wispr Flow keyboard mic</span>
         </button>
       </div>
     </div>

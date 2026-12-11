@@ -62,6 +62,8 @@ function languageName(lang: SupportedLanguage): string {
       return "simple conversational Telugu (Telugu script)";
     case "pa-IN":
       return "simple conversational Punjabi (Gurmukhi script)";
+    case "kn-IN":
+      return "simple conversational Kannada (Kannada script)";
     default:
       return "simple clear English";
   }

@@ -21,6 +21,8 @@ function toIso639(lang: SupportedLanguage): string[] {
       return ["te", "en"];
     case "pa-IN":
       return ["pa", "en"];
+    case "kn-IN":
+      return ["kn", "en"];
     default:
       return ["en"];
   }

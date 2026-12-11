@@ -56,10 +56,28 @@ const GURMUKHI_MAP: Record<string, string> = {
   "੫": "5", "੬": "6", "੭": "7", "੮": "8", "੯": "9",
 };
 
+const KANNADA_MAP: Record<string, string> = {
+  "ಅ": "a", "ಆ": "aa", "ಇ": "i", "ಈ": "ee", "ಉ": "u", "ಊ": "oo", "ಋ": "ri",
+  "ಎ": "e", "ಏ": "e", "ಐ": "ai", "ಒ": "o", "ಓ": "o", "ಔ": "au",
+  "ಾ": "a", "ಿ": "i", "ೀ": "ee", "ು": "u", "ೂ": "oo", "ೃ": "ri",
+  "ೆ": "e", "ೇ": "e", "ೈ": "ai", "ೊ": "o", "ೋ": "o", "ೌ": "au",
+  "ಂ": "m", "ಃ": "h", "್": "",
+  "ಕ": "k", "ಖ": "kh", "ಗ": "g", "ಘ": "gh", "ಙ": "n",
+  "ಚ": "ch", "ಛ": "chh", "ಜ": "j", "ಝ": "jh", "ಞ": "n",
+  "ಟ": "t", "ಠ": "th", "ಡ": "d", "ಢ": "dh", "ಣ": "n",
+  "ತ": "t", "ಥ": "th", "ದ": "d", "ಧ": "dh", "ನ": "n",
+  "ಪ": "p", "ಫ": "f", "ಬ": "b", "ಭ": "bh", "ಮ": "m",
+  "ಯ": "y", "ರ": "r", "ಲ": "l", "ವ": "v", "ಶ": "sh",
+  "ಷ": "sh", "ಸ": "s", "ಹ": "h", "ಳ": "l",
+  "೦": "0", "೧": "1", "೨": "2", "೩": "3", "೪": "4",
+  "೫": "5", "೬": "6", "೭": "7", "೮": "8", "೯": "9",
+};
+
 const COMBINED_MAP: Record<string, string> = {
   ...DEVANAGARI_MAP,
   ...TELUGU_MAP,
   ...GURMUKHI_MAP,
+  ...KANNADA_MAP,
 };
 
 function isIndicConsonant(ch: string): boolean {
@@ -70,6 +88,8 @@ function isIndicConsonant(ch: string): boolean {
   if (code >= 0x0c15 && code <= 0x0c39) return true;
   // Gurmukhi consonants: 0x0A15..0x0A39
   if (code >= 0x0a15 && code <= 0x0a39) return true;
+  // Kannada consonants: 0x0C95..0x0CB9
+  if (code >= 0x0c95 && code <= 0x0cb9) return true;
   return false;
 }
 
@@ -78,7 +98,8 @@ function isIndicMatraOrVirama(ch: string): boolean {
   return (
     (code >= 0x093e && code <= 0x094d) ||
     (code >= 0x0c3e && code <= 0x0c4d) ||
-    (code >= 0x0a3e && code <= 0x0a4d)
+    (code >= 0x0a3e && code <= 0x0a4d) ||
+    (code >= 0x0cbe && code <= 0x0ccd)
   );
 }
 

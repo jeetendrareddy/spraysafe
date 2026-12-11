@@ -63,6 +63,8 @@ export function buildTemplateResponse(
         return `జాగ్రత్త! ${pesticide.name} భారతదేశంలో నిషేధించబడింది. దీనిని ఉపయోగించవద్దు. డాక్టర్‌కు చెప్పండి: ${pesticide.antidote}.`;
       case "pa-IN":
         return `ਸਾਵਧਾਨ! ${pesticide.name} ਭਾਰਤ ਵਿੱਚ ਪਾਬੰਦੀਸ਼ੁਦਾ ਹੈ। ਇਸ ਦੀ ਵਰਤੋਂ ਨਾ ਕਰੋ। ਡਾਕਟਰ ਨੂੰ ਦੱਸੋ: ${pesticide.antidote}।`;
+      case "kn-IN":
+        return `ಎಚ್ಚರಿಕೆ! ${pesticide.name} ಭಾರತದಲ್ಲಿ ನಿಷೇಧಿಸಲಾಗಿದೆ. ಇದನ್ನು ಬಳಸಬೇಡಿ. ವೈದ್ಯರಿಗೆ ತಿಳಿಸಿ: ${pesticide.antidote}.`;
       default:
         return `Warning! ${pesticide.name} is banned in India. Do not use it. Antidote: ${pesticide.antidote}.`;
     }
@@ -77,6 +79,8 @@ export function buildTemplateResponse(
       return `${pesticide.name} — ${hazardText}. ${tank.tankLitres} లీటర్ల ట్యాంక్‌లో ${tank.scaledDilution} కలపండి. ${ppeText} తప్పకుండా ధరించండి. స్ప్రే చేసిన ${pesticide.reentry_hours} గంటల తర్వాత పొలంలోకి వెళ్ళండి. ${pesticide.phi_days} రోజుల ముందు కోయకండి. పొరపాటున మింగితే వాంతి చేయించవద్దు, డాక్టర్‌కు ${pesticide.antidote} చెప్పండి.`;
     case "pa-IN":
       return `${pesticide.name} — ${hazardText}। ${tank.tankLitres} ਲੀਟਰ ਟੈਂਕ ਵਿੱਚ ${tank.scaledDilution} ਪਾਓ। ${ppeText} ਜ਼ਰੂਰ ਪਹਿਨੋ। ਸਪਰੇਅ ਤੋਂ ${pesticide.reentry_hours} ਘੰਟੇ ਬਾਅਦ ਹੀ ਖੇਤ ਵਿੱਚ ਜਾਓ। ${pesticide.phi_days} ਦਿਨ ਪਹਿਲਾਂ ਫ਼ਸਲ ਨਾ ਕੱਟੋ। ਗਲਤੀ ਨਾਲ ਨਿਗਲਣ 'ਤੇ ਉਲਟੀ ਨਾ ਕਰਵਾਓ, ਡਾਕਟਰ ਨੂੰ ${pesticide.antidote} ਦੱਸੋ।`;
+    case "kn-IN":
+      return `${pesticide.name} — ${hazardText}. ${tank.tankLitres} ಲೀಟರ್ ಟ್ಯಾಂಕ್‌ನಲ್ಲಿ ${tank.scaledDilution} ಬೆರೆಸಿ. ${ppeText} ತಪ್ಪದೇ ಧರಿಸಿ. ಸಿಂಪಡಿಸಿದ ${pesticide.reentry_hours} ಗಂಟೆಗಳ ನಂತರವೇ ಹೊಲಕ್ಕೆ ಪ್ರವೇಶಿಸಿ. ${pesticide.phi_days} ದಿನಗಳ ಮೊದಲು ಕೊಯ್ಲು ಮಾಡಬೇಡಿ. ಆಕಸ್ಮಿಕವಾಗಿ ನುಂಗಿದರೆ ವಾಂತಿ ಮಾಡಿಸಬೇಡಿ, ವೈದ್ಯರಿಗೆ ${pesticide.antidote} ನೀಡಲು ತಿಳಿಸಿ.`;
     default:
       return `${pesticide.name} — ${hazardText}. Mix ${tank.scaledDilution} in a ${tank.tankLitres} litre tank. Wear ${ppeText}. Re-enter the field after ${pesticide.reentry_hours} hours, and wait ${pesticide.phi_days} days before harvest. If swallowed, do not induce vomiting — tell the doctor: ${pesticide.antidote}.`;
   }
@@ -100,6 +104,8 @@ export function buildEmergencyResponse(
       return `${t.dangerTitle} ${chem}${steps}. డాక్టర్‌కు చెప్పండి: ${antidote}. వెంటనే 108 కు కాల్ చేయండి.`;
     case "pa-IN":
       return `${t.dangerTitle} ${chem}${steps}. ਡਾਕਟਰ ਨੂੰ ਦੱਸੋ: ${antidote}. ਹੁਣੇ 108 'ਤੇ ਕਾਲ ਕਰੋ।`;
+    case "kn-IN":
+      return `${t.dangerTitle} ${chem}${steps}. ವೈದ್ಯರಿಗೆ ತಿಳಿಸಿ: ${antidote}. ತಕ್ಷಣ 108 ಕ್ಕೆ ಕರೆ ಮಾಡಿ.`;
     default:
       return `${t.dangerTitle} ${chem}${steps}. Tell the doctor: ${antidote}. Call 108 immediately.`;
   }
@@ -119,6 +125,8 @@ export function buildDisambiguationResponse(
       return `మీరు ${alternatives.map((a) => a.name).join(" లేదా ")} గురించి అడిగారా? దయచేసి ఎంచుకోండి.`;
     case "pa-IN":
       return `ਕੀ ਤੁਹਾਡਾ ਮਤਲਬ ${alternatives.map((a) => a.name).join(" ਜਾਂ ")} ਹੈ? ਕਿਰਪਾ ਕਰਕੇ ਚੁਣੋ।`;
+    case "kn-IN":
+      return `ನೀವು ${alternatives.map((a) => a.name).join(" ಅಥವಾ ")} ಬಗ್ಗೆ ಕೇಳುತ್ತಿದ್ದೀರಾ? ದಯವಿಟ್ಟು ಸರಿಯಾದುದನ್ನು ಆಯ್ಕೆಮಾಡಿ.`;
     default:
       return `Did you mean ${names}? Please tap or say the exact name.`;
   }

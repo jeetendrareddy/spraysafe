@@ -1,4 +1,4 @@
-export type SupportedLanguage = "en-IN" | "hi-IN" | "mr-IN" | "te-IN" | "pa-IN";
+export type SupportedLanguage = "en-IN" | "hi-IN" | "mr-IN" | "te-IN" | "pa-IN" | "kn-IN";
 
 export type LabelColor = "Red" | "Yellow" | "Blue" | "Green";
 
