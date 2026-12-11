@@ -50,6 +50,11 @@ export default function VoiceStageCard({
     onStartWisprMode();
   };
 
+  const handleOpenMobileKeyboardClick = () => {
+    wisprInputRef.current?.focus({ preventScroll: true });
+    onOpenMobileWisprKeyboard();
+  };
+
   useEffect(() => {
     if (!isWisprListening) return;
     const focusInput = () => wisprInputRef.current?.focus();
@@ -231,7 +236,7 @@ export default function VoiceStageCard({
             </button>
             <button
               type="button"
-              onClick={onOpenMobileWisprKeyboard}
+              onClick={handleOpenMobileKeyboardClick}
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -256,16 +261,18 @@ export default function VoiceStageCard({
         {/* Persistent Wispr Flow input: kept mounted so mobile tap-to-focus opens the keyboard immediately */}
         <div
           className={
-            isListening && isWisprListening
+            (isListening && isWisprListening) || isMobileKeyboardOpen
               ? "mt-6 w-full rounded-2xl bg-[#EAECE8] px-4 py-3.5 text-left"
               : "pointer-events-none fixed left-0 top-0 h-4 w-4 overflow-hidden opacity-0"
           }
-          aria-hidden={!(isListening && isWisprListening)}
+          aria-hidden={!((isListening && isWisprListening) || isMobileKeyboardOpen)}
         >
-          {isListening && isWisprListening && (
+          {((isListening && isWisprListening) || isMobileKeyboardOpen) && (
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-medium text-gray-500">
-                {t.youAreSaying}
+                {isListening && isWisprListening
+                  ? t.youAreSaying
+                  : "Keyboard ready — tap Wispr Flow mic"}
               </p>
               <button
                 type="button"
@@ -279,7 +286,7 @@ export default function VoiceStageCard({
           <input
             ref={wisprInputRef}
             type="text"
-            tabIndex={isListening && isWisprListening ? 0 : -1}
+            tabIndex={(isListening && isWisprListening) || isMobileKeyboardOpen ? 0 : -1}
             value={transcript}
             onChange={(e) => onWisprTextChange(e.target.value)}
             onKeyDown={(e) => {
@@ -287,7 +294,11 @@ export default function VoiceStageCard({
                 onWisprSubmitNow();
               }
             }}
-            placeholder="Listening for Wispr Flow voice text..."
+            placeholder={
+              isListening && isWisprListening
+                ? "Listening for Wispr Flow voice text..."
+                : "Tap the Wispr Flow mic on your keyboard..."
+            }
             className="mt-1 w-full bg-transparent text-base font-semibold text-gray-900 placeholder:text-gray-400 focus:outline-none md:text-sm"
           />
         </div>

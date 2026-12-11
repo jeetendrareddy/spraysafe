@@ -355,11 +355,14 @@ export default function VoiceSafetyApp({
   const cancelListening = useCallback(() => {
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
+    if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     recognitionRef.current?.abort();
     if (wavRecorderRef.current) {
       void wavRecorderRef.current.stopAndGetBase64Wav().catch(() => {});
       wavRecorderRef.current = null;
     }
+    mobileKeyboardOpenRef.current = false;
+    setMobileKeyboardOpen(false);
     setIsWisprListening(false);
     setTranscript("");
     latestTranscriptRef.current = "";
@@ -381,17 +384,22 @@ export default function VoiceSafetyApp({
     setScreen("listening");
   }, []);
 
-  const openMobileWisprKeyboard = useCallback(() => {
+  const openMobileWisprKeyboard = useCallback((focusCatcher = false) => {
     stopSpeaking();
     if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     setErrorMessage(null);
     mobileKeyboardOpenRef.current = true;
     setMobileKeyboardOpen(true);
-    wisprCatcherRef.current?.focus({ preventScroll: true });
+    if (focusCatcher) {
+      wisprCatcherRef.current?.focus({ preventScroll: true });
+    }
   }, []);
 
-  // Detect mobile Wispr Flow mic activation when the keyboard switches to Wispr Flow (window blur / tab hidden)
+  // Detect mobile Wispr Flow mic activation when the keyboard switches to Wispr Flow
+  // (via window blur / tab hidden, or visualViewport resize after keyboard open settles)
   useEffect(() => {
+    if (!mobileKeyboardOpen || isWisprListening) return;
+
     const onAppSwitch = () => {
       if (!mobileKeyboardOpenRef.current || isWisprListening) return;
       if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
@@ -402,13 +410,35 @@ export default function VoiceSafetyApp({
         onAppSwitch();
       }
     };
+
+    // Wait 500ms for the initial keyboard-open animation to settle before watching viewport height changes
+    let settled = false;
+    let baseHeight = window.visualViewport?.height ?? window.innerHeight;
+    const settleTimer = setTimeout(() => {
+      settled = true;
+      baseHeight = window.visualViewport?.height ?? window.innerHeight;
+    }, 500);
+
+    const onViewportResize = () => {
+      if (!settled || !mobileKeyboardOpenRef.current || isWisprListening) return;
+      const nextHeight = window.visualViewport?.height ?? window.innerHeight;
+      // Ignore keyboard dismissal (growing back to near full window height)
+      if (nextHeight >= window.innerHeight - 40) return;
+      if (Math.abs(nextHeight - baseHeight) >= 12) {
+        onAppSwitch();
+      }
+    };
+
     window.addEventListener("blur", onAppSwitch);
     document.addEventListener("visibilitychange", onVisibility);
+    window.visualViewport?.addEventListener("resize", onViewportResize);
     return () => {
+      clearTimeout(settleTimer);
       window.removeEventListener("blur", onAppSwitch);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.visualViewport?.removeEventListener("resize", onViewportResize);
     };
-  }, [isWisprListening, startWisprListening]);
+  }, [isWisprListening, mobileKeyboardOpen, startWisprListening]);
 
   // Auto-cancel Wispr listening if closed externally or idle for 18s with no text
   useEffect(() => {
@@ -437,6 +467,12 @@ export default function VoiceSafetyApp({
       setTranscript(text);
       if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
       if (!text.trim()) return;
+      if (mobileKeyboardOpenRef.current) {
+        mobileKeyboardOpenRef.current = false;
+        setMobileKeyboardOpen(false);
+        setIsWisprListening(true);
+        setScreen("listening");
+      }
       wisprSubmitTimerRef.current = setTimeout(() => {
         setIsWisprListening(false);
         unlockSpeechSynthesis();
@@ -545,7 +581,7 @@ export default function VoiceSafetyApp({
   // Universal Wispr Flow catcher: keeps a hidden focusable input active across all screens/shortcuts
   // so clicking Wispr Flow's floating UI pill directly OR using any OS hotkey works on any laptop.
   useEffect(() => {
-    if (settingsOpen || photoModalOpen || isWisprListening) return;
+    if (settingsOpen || photoModalOpen || isWisprListening || mobileKeyboardOpen) return;
 
     const focusCatcherIfSafe = () => {
       const active = document.activeElement;
@@ -733,7 +769,7 @@ export default function VoiceSafetyApp({
               onMicClick={handleMicClick}
               onCancelListening={cancelListening}
               onStartWisprMode={startWisprListening}
-              onOpenMobileWisprKeyboard={openMobileWisprKeyboard}
+              onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(false)}
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
@@ -748,7 +784,7 @@ export default function VoiceSafetyApp({
             result={result}
             isSpeaking={isSpeaking}
             onStartWisprMode={startWisprListening}
-            onOpenMobileWisprKeyboard={openMobileWisprKeyboard}
+            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
