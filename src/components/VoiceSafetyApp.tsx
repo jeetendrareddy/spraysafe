@@ -386,13 +386,17 @@ export default function VoiceSafetyApp({
     setScreen("listening");
   }, []);
 
-  const openMobileWisprKeyboard = useCallback((focusCatcher = false) => {
+  const openMobileWisprKeyboard = useCallback((fromSubCard = false) => {
     stopSpeaking();
     if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     setErrorMessage(null);
+    setTranscript("");
+    latestTranscriptRef.current = "";
     mobileKeyboardOpenRef.current = true;
     setMobileKeyboardOpen(true);
-    if (focusCatcher) {
+    setIsWisprListening(false);
+    setScreen("idle");
+    if (fromSubCard) {
       wisprCatcherRef.current?.focus({ preventScroll: true });
     }
   }, []);
@@ -776,7 +780,7 @@ export default function VoiceSafetyApp({
               onMicClick={handleMicClick}
               onCancelListening={cancelListening}
               onStartWisprMode={() => startWisprListening(false)}
-              onOpenMobileWisprKeyboard={() => startWisprListening(false)}
+              onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(false)}
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
@@ -791,7 +795,7 @@ export default function VoiceSafetyApp({
             result={result}
             isSpeaking={isSpeaking}
             onStartWisprMode={startWisprListeningFromCard}
-            onOpenMobileWisprKeyboard={startWisprListeningFromCard}
+            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
@@ -813,7 +817,7 @@ export default function VoiceSafetyApp({
             onRetryMic={() => void startListening()}
             onOpenPhotoScan={() => setPhotoModalOpen(true)}
             onStartWisprMode={startWisprListeningFromCard}
-            onOpenMobileWisprKeyboard={startWisprListeningFromCard}
+            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
           />
         )}
       </main>

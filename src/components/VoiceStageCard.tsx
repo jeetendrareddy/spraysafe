@@ -50,8 +50,13 @@ export default function VoiceStageCard({
     onStartWisprMode();
   };
 
+  const handleOpenMobileKeyboardClick = () => {
+    wisprInputRef.current?.focus({ preventScroll: true });
+    onOpenMobileWisprKeyboard();
+  };
+
   useEffect(() => {
-    if (!isWisprListening) return;
+    if (!isWisprListening && !isMobileKeyboardOpen) return;
     const focusInput = () => wisprInputRef.current?.focus();
     focusInput();
     const t1 = setTimeout(focusInput, 120);
@@ -64,7 +69,7 @@ export default function VoiceStageCard({
       window.removeEventListener("focus", focusInput);
       window.removeEventListener("wispr-refocus", focusInput);
     };
-  }, [isWisprListening]);
+  }, [isMobileKeyboardOpen, isWisprListening]);
 
   return (
     <div className="w-full rounded-none bg-transparent px-2 py-4 md:rounded-3xl md:border md:border-gray-200/80 md:bg-white md:p-8 md:shadow-lg md:shadow-gray-900/5">
@@ -112,13 +117,15 @@ export default function VoiceStageCard({
 
       {/* Center Mic Stage */}
       <div className="flex flex-col items-center py-4 text-center md:py-6">
-        <MicButton
-          isListening={isListening}
-          isProcessing={isProcessing}
-          onClick={onMicClick}
-          size="lg"
-          ariaLabel={isListening ? "Stop listening" : "Tap to speak"}
-        />
+        <div className={isMobileKeyboardOpen && !isListening ? "hidden md:block" : ""}>
+          <MicButton
+            isListening={isListening}
+            isProcessing={isProcessing}
+            onClick={onMicClick}
+            size="lg"
+            ariaLabel={isListening ? "Stop listening" : "Tap to speak"}
+          />
+        </div>
 
         {isListening ? (
           <>
@@ -163,10 +170,29 @@ export default function VoiceStageCard({
           </>
         ) : (
           <>
-            <h3 className="mt-6 text-xl font-bold text-gray-900">
+            {isMobileKeyboardOpen && (
+              <div className="mb-1 flex flex-col items-center md:hidden">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-brand">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Wispr Flow Keyboard Ready
+                </span>
+                <p className="mt-2 text-xs text-gray-500">
+                  Tap the mic on your keyboard, speak, then tap ✓
+                </p>
+              </div>
+            )}
+            <h3
+              className={`mt-6 text-xl font-bold text-gray-900 ${
+                isMobileKeyboardOpen ? "hidden md:block" : ""
+              }`}
+            >
               {t.sayPesticide}
             </h3>
-            <p className="mt-1.5 text-sm text-gray-500 md:hidden">
+            <p
+              className={`mt-1.5 text-sm text-gray-500 md:hidden ${
+                isMobileKeyboardOpen ? "hidden" : ""
+              }`}
+            >
               {t.mobileSubhead}
             </p>
             <p className="mt-1.5 hidden text-sm text-gray-500 md:block">
@@ -235,8 +261,10 @@ export default function VoiceStageCard({
             </button>
             <button
               type="button"
-              onClick={handleStartWisprClick}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden"
+              onClick={handleOpenMobileKeyboardClick}
+              className={`mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden ${
+                isMobileKeyboardOpen ? "hidden" : ""
+              }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Tap to open keyboard &amp; use Wispr Flow mic</span>
