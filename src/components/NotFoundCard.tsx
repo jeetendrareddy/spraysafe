@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Search } from "lucide-react";
+import { Camera, Search, Sparkles } from "lucide-react";
 import { UI_STRINGS } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/lib/types";
 import MicButton from "./MicButton";
@@ -9,12 +9,16 @@ interface NotFoundCardProps {
   language: SupportedLanguage;
   onRetryMic: () => void;
   onOpenPhotoScan: () => void;
+  onStartWisprMode: () => void;
+  onOpenMobileWisprKeyboard: () => void;
 }
 
 export default function NotFoundCard({
   language,
   onRetryMic,
   onOpenPhotoScan,
+  onStartWisprMode,
+  onOpenMobileWisprKeyboard,
 }: NotFoundCardProps) {
   const t = UI_STRINGS[language];
 
@@ -45,6 +49,14 @@ export default function NotFoundCard({
             <span className="text-sm font-bold text-gray-900">
               {t.tapToTryAgain}
             </span>
+            <button
+              type="button"
+              onClick={onStartWisprMode}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand transition hover:bg-emerald-100"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>Or press Option + W (Wispr Flow)</span>
+            </button>
           </div>
         </div>
 
@@ -85,6 +97,14 @@ export default function NotFoundCard({
         <span className="text-xs font-bold text-gray-900">
           {t.tapToTryAgain}
         </span>
+        <button
+          type="button"
+          onClick={onOpenMobileWisprKeyboard}
+          className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand transition hover:bg-emerald-100"
+        >
+          <Sparkles className="h-3 w-3" />
+          <span>Tap to use Wispr Flow keyboard mic</span>
+        </button>
       </div>
     </div>
   );

@@ -805,6 +805,8 @@ export default function VoiceSafetyApp({
             language={language}
             onRetryMic={() => void startListening()}
             onOpenPhotoScan={() => setPhotoModalOpen(true)}
+            onStartWisprMode={startWisprListening}
+            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
           />
         )}
       </main>
