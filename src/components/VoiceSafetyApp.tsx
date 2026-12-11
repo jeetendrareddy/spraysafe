@@ -52,6 +52,7 @@ export default function VoiceSafetyApp({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [isWisprListening, setIsWisprListening] = useState(false);
+  const [mobileKeyboardOpen, setMobileKeyboardOpen] = useState(false);
 
   const [geminiOverrideKey, setGeminiOverrideKey] = useState("");
   const [wisprOverrideKey, setWisprOverrideKey] = useState("");
@@ -371,8 +372,16 @@ export default function VoiceSafetyApp({
     setErrorMessage(null);
     setTranscript("");
     latestTranscriptRef.current = "";
+    setMobileKeyboardOpen(false);
     setIsWisprListening(true);
     setScreen("listening");
+  }, []);
+
+  const openMobileWisprKeyboard = useCallback(() => {
+    stopSpeaking();
+    setErrorMessage(null);
+    setMobileKeyboardOpen(true);
+    wisprCatcherRef.current?.focus({ preventScroll: true });
   }, []);
 
   // Auto-cancel Wispr listening if closed externally or idle for 18s with no text
@@ -554,6 +563,7 @@ export default function VoiceSafetyApp({
   const handleWisprCatcherChange = useCallback(
     (rawValue: string) => {
       if (!rawValue.trim()) return;
+      setMobileKeyboardOpen(false);
       wisprCatcherBufferRef.current = `${wisprCatcherBufferRef.current} ${rawValue}`.trim();
       if (wisprCatcherRef.current) {
         wisprCatcherRef.current.value = "";
@@ -684,12 +694,14 @@ export default function VoiceSafetyApp({
               language={language}
               isListening={screen === "listening"}
               isWisprListening={isWisprListening}
+              isMobileKeyboardOpen={mobileKeyboardOpen}
               isProcessing={screen === "processing"}
               transcript={transcript}
               errorMessage={errorMessage}
               onMicClick={handleMicClick}
               onCancelListening={cancelListening}
               onStartWisprMode={startWisprListening}
+              onOpenMobileWisprKeyboard={openMobileWisprKeyboard}
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
@@ -704,6 +716,7 @@ export default function VoiceSafetyApp({
             result={result}
             isSpeaking={isSpeaking}
             onStartWisprMode={startWisprListening}
+            onOpenMobileWisprKeyboard={openMobileWisprKeyboard}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
@@ -771,6 +784,7 @@ export default function VoiceSafetyApp({
           tabIndex={-1}
           autoComplete="off"
           onChange={(e) => handleWisprCatcherChange(e.target.value)}
+          onBlur={() => setMobileKeyboardOpen(false)}
           className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0"
         />
       )}

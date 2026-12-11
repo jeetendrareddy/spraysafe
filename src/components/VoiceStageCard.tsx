@@ -10,12 +10,14 @@ interface VoiceStageCardProps {
   language: SupportedLanguage;
   isListening: boolean;
   isWisprListening: boolean;
+  isMobileKeyboardOpen?: boolean;
   isProcessing: boolean;
   transcript: string;
   errorMessage: string | null;
   onMicClick: () => void;
   onCancelListening: () => void;
   onStartWisprMode: () => void;
+  onOpenMobileWisprKeyboard: () => void;
   onWisprTextChange: (text: string) => void;
   onWisprSubmitNow: () => void;
   onTryQuery: (queryText: string) => void;
@@ -25,12 +27,14 @@ export default function VoiceStageCard({
   language,
   isListening,
   isWisprListening,
+  isMobileKeyboardOpen = false,
   isProcessing,
   transcript,
   errorMessage,
   onMicClick,
   onCancelListening,
   onStartWisprMode,
+  onOpenMobileWisprKeyboard,
   onWisprTextChange,
   onWisprSubmitNow,
   onTryQuery,
@@ -210,22 +214,31 @@ export default function VoiceStageCard({
               ))}
             </div>
 
-            {/* Interactive Wispr Flow Indication Pill */}
+            {/* Interactive Wispr Flow Indication Pill (Desktop: enters Wispr listening; Mobile: opens keyboard only) */}
             <button
               type="button"
               onClick={handleStartWisprClick}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100"
+              className="mt-4 hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:inline-flex"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">
+              <span>
                 Or press{" "}
                 <kbd className="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-gray-800 shadow-sm">
                   Option + W
                 </kbd>{" "}
                 to speak with Wispr Flow
               </span>
-              <span className="md:hidden">
-                Tap to open keyboard &amp; use Wispr Flow mic
+            </button>
+            <button
+              type="button"
+              onClick={onOpenMobileWisprKeyboard}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {isMobileKeyboardOpen
+                  ? "Keyboard open — tap Wispr Flow mic"
+                  : "Tap to open keyboard & use Wispr Flow mic"}
               </span>
             </button>
 

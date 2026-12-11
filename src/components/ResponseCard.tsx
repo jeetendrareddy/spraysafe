@@ -21,6 +21,7 @@ interface ResponseCardProps {
   result: QueryResult;
   isSpeaking: boolean;
   onStartWisprMode: () => void;
+  onOpenMobileWisprKeyboard: () => void;
   onRepeatAudio: () => void;
   onTriggerEmergency: () => void;
   onAskAnother: () => void;
@@ -58,6 +59,7 @@ export default function ResponseCard({
   result,
   isSpeaking,
   onStartWisprMode,
+  onOpenMobileWisprKeyboard,
   onRepeatAudio,
   onTriggerEmergency,
   onAskAnother,
@@ -118,11 +120,18 @@ export default function ResponseCard({
             <button
               type="button"
               onClick={onStartWisprMode}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand shadow-sm transition hover:bg-white"
+              className="mt-3 hidden items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand shadow-sm transition hover:bg-white md:inline-flex"
             >
               <Sparkles className="h-3 w-3" />
-              <span className="hidden md:inline">Or press Option + W (Wispr)</span>
-              <span className="md:hidden">Tap for Wispr Flow keyboard mic</span>
+              <span>Or press Option + W (Wispr)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenMobileWisprKeyboard}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand shadow-sm transition hover:bg-white md:hidden"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>Tap for Wispr Flow keyboard mic</span>
             </button>
           </div>
         </div>
@@ -273,11 +282,18 @@ export default function ResponseCard({
         <button
           type="button"
           onClick={onStartWisprMode}
-          className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand"
+          className="mt-1 hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand md:inline-flex"
         >
           <Sparkles className="h-3 w-3" />
-          <span className="hidden md:inline">Or press Option + W (Wispr Flow)</span>
-          <span className="md:hidden">Tap to use Wispr Flow keyboard mic</span>
+          <span>Or press Option + W (Wispr Flow)</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenMobileWisprKeyboard}
+          className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-brand md:hidden"
+        >
+          <Sparkles className="h-3 w-3" />
+          <span>Tap to use Wispr Flow keyboard mic</span>
         </button>
       </div>
     </div>
