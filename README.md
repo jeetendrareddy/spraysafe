@@ -19,42 +19,119 @@ SpraySafe works **out of the box with zero API keys** via Browser Web Speech + I
 
 ---
 
-## End-to-End Architecture & Data Flow
+## System Architecture
 
-```text
-User Input (Voice / Wispr Flow / Bottle Photo / Quick Chip)
-   │
-   ├─► 1. Voice Capture (src/lib/speech-recognition.ts, src/lib/audio-recorder.ts)
-   │      ├─ Browser Web Speech API (zero-key default)
-   │      ├─ 16 kHz Mono PCM WAV Recorder (auto silence detection) ──► POST /api/transcribe
-   │      │      1. Wispr Flow API (50-pesticide dictionary_context)
-   │      │      2. Gemini Audio transcription fallback
-   │      │      3. Graceful zero-key browser notice
-   │      └─ Wispr Flow Dictation Mode
-   │             ├─ Desktop: Option + W (Mac) / Win + Ctrl (Windows) or UI pill
-   │             ├─ Mobile: Dedicated "Wispr Flow Keyboard Ready" input above keyboard
-   │             └─ Universal hidden catcher (wisprCatcherRef) for floating UI / paste
-   │
-   ├─► 2. Safety Query Processing (POST /api/process-query)
-   │      ├─ Deterministic Emergency Detector (src/lib/emergency-detector.ts)
-   │      │      Checks English, Hinglish, Devanagari, Telugu, Kannada, Punjabi symptoms
-   │      ├─ Optional Gemini AI Engine (src/lib/gemini.ts)
-   │      │      Intent extraction, dialect/slang resolution, follow-up context, spoken response
-   │      └─ Zero-Key Local Engine (always available & automatic fallback)
-   │             ├─ Indic-to-Latin Phonetic Transliteration (src/lib/transliterate.ts)
-   │             ├─ Exact + Levenshtein Fuzzy Matcher (src/lib/pesticide-matcher.ts)
-   │             ├─ Dynamic Tank Volume Scaling (src/lib/tank-calculator.ts)
-   │             └─ Localized Template Responses (src/lib/response-builder.ts)
-   │
-   ├─► 3. Bottle Label Photo Fallback (POST /api/scan-label)
-   │      ├─ Client-side JPEG resize/compression (max 1024px)
-   │      ├─ Gemini Vision OCR → matched against pesticides.json
-   │      └─ Zero-key fallback: 4 toxicity triangle quick-select colors
-   │
-   └─► 4. Output & Voice Playback (src/lib/speech-synthesis.ts)
-          ├─ Visual cards: ResponseCard, EmergencyScreen, DisambiguationCard, NotFoundCard
-          └─ Browser speechSynthesis with mobile unlock & adjustable playback rate
+SpraySafe follows a **layered, zero-key-first hybrid architecture** where every AI capability (Wispr Flow STT, Gemini NLU, Gemini Vision OCR) sits behind a deterministic local safety engine. If no API keys are configured—or if an external API times out or fails—the system falls back seamlessly to local multi-script processing without interrupting the farmer.
+
+### High-Level Component Diagram
+
+```mermaid
+flowchart TD
+    subgraph Client["Client Layer (Next.js App Router · React 19 · Tailwind CSS)"]
+        UI["VoiceSafetyApp (State & Audio Lifecycle)"]
+        Stage["VoiceStageCard (Ready / Listening / Mobile Wispr Keyboard)"]
+        Cards["Result Views: ResponseCard · EmergencyScreen · DisambiguationCard · NotFoundCard"]
+        Modals["Modals: PhotoScanModal · SettingsModal"]
+    end
+
+    subgraph Input["Voice & Input Capture"]
+        WebSpeech["Browser Web Speech API (SpeechRecognition)"]
+        WavRec["WavAudioRecorder (16 kHz Mono PCM WAV + Silence Detection)"]
+        WisprHook["Wispr Flow Integration (Option+W / Win+Ctrl / Mobile Keyboard)"]
+        ImgComp["Client Canvas Compression (JPEG max 1024px)"]
+    end
+
+    subgraph API["Next.js Route Handlers (src/app/api)"]
+        Health["GET /api/health"]
+        Transcribe["POST /api/transcribe"]
+        Process["POST /api/process-query"]
+        Scan["POST /api/scan-label"]
+    end
+
+    subgraph Engine["Safety & NLU Engine (src/lib)"]
+        Emergency["emergency-detector.ts (Deterministic Multi-Script Triage)"]
+        Gemini["gemini.ts (Gemini 3.5 Flash / Lite / 3.8 Flash)"]
+        WisprLib["wispr.ts (50-Pesticide dictionary_context)"]
+        Translit["transliterate.ts (Devanagari, Telugu, Kannada, Gurmukhi -> ASCII)"]
+        Matcher["pesticide-matcher.ts (Exact + Phonetic + Levenshtein Fuzzy)"]
+        Tank["tank-calculator.ts (Multilingual Litre Scaling)"]
+        Builder["response-builder.ts (6-Language Templates & Intent)"]
+    end
+
+    subgraph Data["Data & Localization"]
+        DB[("pesticides.json (50 Indian Pesticides)")]
+        I18N["i18n.ts (en-IN, hi-IN, mr-IN, te-IN, kn-IN, pa-IN)"]
+    end
+
+    subgraph External["Optional External AI Services"]
+        WisprAPI["Wispr Flow REST API"]
+        GeminiAPI["Google Gemini API"]
+    end
+
+    UI --> Stage & Cards & Modals
+    Stage --> WebSpeech & WavRec & WisprHook
+    Modals --> ImgComp
+
+    WavRec --> Transcribe
+    WisprHook --> Process
+    WebSpeech --> Process
+    ImgComp --> Scan
+
+    Transcribe --> WisprLib --> WisprAPI
+    Transcribe --> Gemini
+    Process --> Emergency
+    Process --> Gemini --> GeminiAPI
+    Process --> Translit --> Matcher --> DB
+    Matcher --> Tank --> Builder --> I18N
+    Scan --> Gemini --> Matcher
+    UI -->|"Browser speechSynthesis (TTS)"| Cards
 ```
+
+### Runtime Request & Fallback Flow
+
+```mermaid
+sequenceDiagram
+    actor Farmer
+    participant App as VoiceSafetyApp
+    participant Transcribe as /api/transcribe
+    participant Query as /api/process-query
+    participant Emergency as emergency-detector
+    participant AI as Wispr / Gemini APIs
+    participant Local as Local Matcher + Templates
+
+    Farmer->>App: Speaks via Mic, Wispr Flow, or Chip
+    alt Server Audio Recording (WAV)
+        App->>Transcribe: POST audioBase64 + language
+        Transcribe->>AI: Try Wispr Flow -> fallback Gemini Audio
+        AI-->>Transcribe: Transcript (or fallback notice)
+        Transcribe-->>App: transcript
+    end
+
+    App->>Query: POST transcript + language + lastPesticideName
+    Query->>Emergency: Deterministic symptom check (always first)
+    alt GEMINI_API_KEY or x-gemini-key present
+        Query->>AI: Extract pesticide, intent, tank, spoken reply
+        AI-->>Query: Structured QueryResult
+    else Zero-Key Mode or Gemini Error
+        Query->>Local: Transliterate -> Match -> Tank Scale -> Template
+        Local-->>Query: QueryResult
+    end
+
+    opt Emergency symptoms detected
+        Query->>Emergency: Override to EmergencyScreen + antidote + 108
+    end
+
+    Query-->>App: QueryResult JSON
+    App->>Farmer: Render Card + Speak via speechSynthesis
+```
+
+### Architectural Layers
+
+1. **Presentation Layer (`src/components/`)**: Responsive mobile (`390px`) and desktop (`1440px`) layouts managed by `VoiceSafetyApp` across 7 screen states (`idle`, `listening`, `processing`, `response`, `disambiguation`, `emergency`, `not_found`).
+2. **Voice & Capture Layer (`src/lib/speech-recognition.ts`, `audio-recorder.ts`, `speech-synthesis.ts`)**: Dual client capture supporting zero-key Browser Web Speech API, 16 kHz WAV recording with RMS silence auto-stop, cross-platform Wispr Flow keyboard/hotkey capture, and mobile-unlocked `speechSynthesis` playback.
+3. **API Gateway (`src/app/api/`)**: Stateless Next.js App Router endpoints accepting either server `.env` credentials or per-request runtime header overrides (`x-gemini-key`, `x-wispr-key`) from `SettingsModal`.
+4. **Safety & NLU Layer (`src/lib/`)**: Emergency triage always runs deterministically before AI or local matching. The local engine pairs Indic-to-Latin phonetic transliteration with Levenshtein distance fuzzy matching and dynamic tank scaling so safety guidance remains available offline/without keys.
+5. **Data & Runtime Packaging (`src/data/pesticides.json`, `Dockerfile`, `docker-compose.yml`)**: Bundled 50-pesticide JSON dataset compiled into a 3-stage Alpine Node 20 Next.js `standalone` container (`output: "standalone"`) with a `/api/health` Docker healthcheck.
 
 ---
 
