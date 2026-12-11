@@ -50,11 +50,6 @@ export default function VoiceStageCard({
     onStartWisprMode();
   };
 
-  const handleOpenMobileKeyboardClick = () => {
-    wisprInputRef.current?.focus({ preventScroll: true });
-    onOpenMobileWisprKeyboard();
-  };
-
   useEffect(() => {
     if (!isWisprListening) return;
     const focusInput = () => wisprInputRef.current?.focus();
@@ -137,7 +132,7 @@ export default function VoiceStageCard({
                     Speak into Wispr Flow (hotkey or floating mic) — auto-submits when done
                   </span>
                   <span className="md:hidden">
-                    Tap the Wispr Flow mic on your keyboard &amp; speak
+                    Tap the Wispr Flow mic on your keyboard, speak, then tap ✓
                   </span>
                 </>
               ) : (
@@ -240,17 +235,11 @@ export default function VoiceStageCard({
             </button>
             <button
               type="button"
-              onClick={handleOpenMobileKeyboardClick}
-              className={`mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden ${
-                isMobileKeyboardOpen ? "hidden" : ""
-              }`}
+              onClick={handleStartWisprClick}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-4 py-1.5 text-xs font-semibold text-brand transition hover:bg-emerald-100 md:hidden"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {isMobileKeyboardOpen
-                  ? "Keyboard open — tap Wispr Flow mic"
-                  : "Tap to open keyboard & use Wispr Flow mic"}
-              </span>
+              <span>Tap to open keyboard &amp; use Wispr Flow mic</span>
             </button>
 
             <p

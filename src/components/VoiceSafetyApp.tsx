@@ -369,8 +369,10 @@ export default function VoiceSafetyApp({
     setScreen("idle");
   }, []);
 
-  const startWisprListening = useCallback(() => {
-    wisprCatcherRef.current?.focus({ preventScroll: true });
+  const startWisprListening = useCallback((focusCatcher = false) => {
+    if (focusCatcher) {
+      wisprCatcherRef.current?.focus({ preventScroll: true });
+    }
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
@@ -440,12 +442,17 @@ export default function VoiceSafetyApp({
     };
   }, [isWisprListening, mobileKeyboardOpen, startWisprListening]);
 
-  // Auto-cancel Wispr listening if closed externally or idle for 18s with no text
+  const startWisprListeningFromCard = useCallback(
+    () => startWisprListening(true),
+    [startWisprListening]
+  );
+
+  // Auto-cancel Wispr listening if closed externally or idle for 30s with no text
   useEffect(() => {
     if (!isWisprListening || transcript.trim().length > 0) return;
     const t = setTimeout(() => {
       cancelListening();
-    }, 18000);
+    }, 30000);
     return () => clearTimeout(t);
   }, [cancelListening, isWisprListening, transcript]);
 
@@ -768,8 +775,8 @@ export default function VoiceSafetyApp({
               errorMessage={errorMessage}
               onMicClick={handleMicClick}
               onCancelListening={cancelListening}
-              onStartWisprMode={startWisprListening}
-              onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(false)}
+              onStartWisprMode={() => startWisprListening(false)}
+              onOpenMobileWisprKeyboard={() => startWisprListening(false)}
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
@@ -783,8 +790,8 @@ export default function VoiceSafetyApp({
             transcript={transcript}
             result={result}
             isSpeaking={isSpeaking}
-            onStartWisprMode={startWisprListening}
-            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
+            onStartWisprMode={startWisprListeningFromCard}
+            onOpenMobileWisprKeyboard={startWisprListeningFromCard}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
@@ -805,8 +812,8 @@ export default function VoiceSafetyApp({
             language={language}
             onRetryMic={() => void startListening()}
             onOpenPhotoScan={() => setPhotoModalOpen(true)}
-            onStartWisprMode={startWisprListening}
-            onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
+            onStartWisprMode={startWisprListeningFromCard}
+            onOpenMobileWisprKeyboard={startWisprListeningFromCard}
           />
         )}
       </main>
@@ -846,7 +853,7 @@ export default function VoiceSafetyApp({
         />
       )}
 
-      {!settingsOpen && !photoModalOpen && !isWisprListening && (
+      {!settingsOpen && !photoModalOpen && (
         <input
           ref={wisprCatcherRef}
           type="text"
