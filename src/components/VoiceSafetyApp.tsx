@@ -53,6 +53,8 @@ export default function VoiceSafetyApp({
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [isWisprListening, setIsWisprListening] = useState(false);
   const [mobileKeyboardOpen, setMobileKeyboardOpen] = useState(false);
+  const mobileKeyboardOpenRef = useRef(false);
+  const mobileBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [geminiOverrideKey, setGeminiOverrideKey] = useState("");
   const [wisprOverrideKey, setWisprOverrideKey] = useState("");
@@ -369,9 +371,11 @@ export default function VoiceSafetyApp({
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
+    if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     setErrorMessage(null);
     setTranscript("");
     latestTranscriptRef.current = "";
+    mobileKeyboardOpenRef.current = false;
     setMobileKeyboardOpen(false);
     setIsWisprListening(true);
     setScreen("listening");
@@ -379,10 +383,32 @@ export default function VoiceSafetyApp({
 
   const openMobileWisprKeyboard = useCallback(() => {
     stopSpeaking();
+    if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     setErrorMessage(null);
+    mobileKeyboardOpenRef.current = true;
     setMobileKeyboardOpen(true);
     wisprCatcherRef.current?.focus({ preventScroll: true });
   }, []);
+
+  // Detect mobile Wispr Flow mic activation when the keyboard switches to Wispr Flow (window blur / tab hidden)
+  useEffect(() => {
+    const onAppSwitch = () => {
+      if (!mobileKeyboardOpenRef.current || isWisprListening) return;
+      if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
+      startWisprListening();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        onAppSwitch();
+      }
+    };
+    window.addEventListener("blur", onAppSwitch);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("blur", onAppSwitch);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [isWisprListening, startWisprListening]);
 
   // Auto-cancel Wispr listening if closed externally or idle for 18s with no text
   useEffect(() => {
@@ -563,20 +589,26 @@ export default function VoiceSafetyApp({
   const handleWisprCatcherChange = useCallback(
     (rawValue: string) => {
       if (!rawValue.trim()) return;
+      mobileKeyboardOpenRef.current = false;
       setMobileKeyboardOpen(false);
       wisprCatcherBufferRef.current = `${wisprCatcherBufferRef.current} ${rawValue}`.trim();
       if (wisprCatcherRef.current) {
         wisprCatcherRef.current.value = "";
       }
+      setTranscript(wisprCatcherBufferRef.current);
+      latestTranscriptRef.current = wisprCatcherBufferRef.current;
+      setIsWisprListening(true);
+      setScreen("listening");
       if (wisprCatcherTimerRef.current) clearTimeout(wisprCatcherTimerRef.current);
       wisprCatcherTimerRef.current = setTimeout(() => {
         const text = wisprCatcherBufferRef.current.trim();
         wisprCatcherBufferRef.current = "";
+        setIsWisprListening(false);
         if (!text) return;
         stopSpeaking();
         unlockSpeechSynthesis();
         void submitTranscript(text);
-      }, 300);
+      }, 650);
     },
     [submitTranscript]
   );
@@ -784,7 +816,13 @@ export default function VoiceSafetyApp({
           tabIndex={-1}
           autoComplete="off"
           onChange={(e) => handleWisprCatcherChange(e.target.value)}
-          onBlur={() => setMobileKeyboardOpen(false)}
+          onBlur={() => {
+            if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
+            mobileBlurTimerRef.current = setTimeout(() => {
+              mobileKeyboardOpenRef.current = false;
+              setMobileKeyboardOpen(false);
+            }, 150);
+          }}
           className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0"
         />
       )}
