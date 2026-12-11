@@ -4,6 +4,9 @@
 
 SpraySafe works **out of the box with zero API keys** via Browser Web Speech + Indic phonetic transliteration + local fuzzy matching, and optionally upgrades to **Wispr Flow** (domain-tuned STT) and **Google Gemini** (multilingual NLU, audio fallback, and bottle label OCR).
 
+- **Live Demo:** https://spraysafe-lime.vercel.app
+- **Repository:** https://github.com/jeetendrareddy/spraysafe
+
 ---
 
 ## Supported Languages
@@ -37,7 +40,7 @@ flowchart TD
     subgraph Input["Voice & Input Capture"]
         WebSpeech["Browser Web Speech API (SpeechRecognition)"]
         WavRec["WavAudioRecorder (16 kHz Mono PCM WAV + Silence Detection)"]
-        WisprHook["Wispr Flow Integration (Option+W / Win+Ctrl / Mobile Keyboard)"]
+        WisprHook["Wispr Flow Capture (Option+W / Win+Ctrl / Floating UI Catcher / Mobile Keyboard)"]
         ImgComp["Client Canvas Compression (JPEG max 1024px)"]
     end
 
@@ -150,9 +153,11 @@ sequenceDiagram
 - **`src/lib/emergency-detector.ts`** runs **before** AI/local matching on every query.
 - Detecting poisoning or acute exposure terms (e.g., dizziness, vomiting, burning, breathing difficulty, unconsciousness, ingestion) across English, Hinglish, Hindi/Marathi, Telugu, Kannada, and Punjabi immediately opens **`EmergencyScreen`** with first-aid steps, chemical-specific antidote guidance, and a direct **`108` emergency call** action.
 
-### 4. Wispr Flow Desktop & Mobile Integration
-- **Desktop**: Press `Option + W` on Mac (including global-hotkey-safe `Option` detection) or `Win + Ctrl` on Windows, or click the Wispr Flow pill to capture dictated text.
-- **Mobile**: Tapping `"Tap to open keyboard & use Wispr Flow mic"` synchronously focuses a persistent input with `16px` font sizing (preventing iOS Safari zoom) and opens a compact **"Wispr Flow Keyboard Ready"** box directly above the mobile keyboard, automatically submitting once Wispr Flow inserts text.
+### 4. Wispr Flow Desktop, Floating UI & Mobile Integration
+- **Universal Catcher Across Hotkeys & Floating UI**: Keeps a persistent, hidden focusable input (`wisprCatcherRef`) active across idle, response, and disambiguation screens alongside a global `paste` listener and `window.focus` / `pointerup` refocusing. Clicking Wispr Flow's floating mic UI directly or using any custom OS hotkey on Windows/macOS works without breaking browser focus.
+- **OS Shortcut Detection**: Supports `Option + W` on macOS (including `180ms` `Alt` hold/tap detection when OS-level shortcuts swallow the `W` keydown) and `Win + Ctrl` on Windows (`VoiceSafetyApp.tsx`).
+- **Mobile**: Tapping `"Tap to open keyboard & use Wispr Flow mic"` synchronously focuses the persistent input with `16px` font sizing (preventing iOS Safari zoom) and uses `visualViewport` / `blur` detection to open a **"Wispr Flow Keyboard Ready"** box above the keyboard, auto-submitting `650ms` after dictation finishes.
+- **Noisy-Room Stage Setup**: In crowded environments, route **Audio Input** to a headset/lapel mic (so neighboring speech doesn't enter Wispr Flow) and **Audio Output** to laptop speakers so bystanders/farmers hear spoken safety instructions clearly.
 
 ### 5. Runtime Settings & Bottle Photo Scan
 - **`SettingsModal`**: Shows live engine readiness (`Browser Voice`, `Wispr Flow STT`, `Gemini AI + OCR`), allows runtime API key overrides (sent via `x-gemini-key` and `x-wispr-key` headers without restarting the server), and adjusts TTS speed (`0.75x`–`1.25x`).
@@ -279,3 +284,33 @@ spraysafe/
 
 - **Unit Tests**: `npm test` runs `vitest run` over `src/__tests__/core.test.ts` (12 tests covering English, Hindi Devanagari, Telugu, Kannada, Punjabi Gurmukhi, Indian slang matching, typo fuzzy matching, multi-script emergency detection, and 30L tank scaling).
 - **CI Pipeline**: `.github/workflows/docker-verify.yml` verifies `docker compose up --build -d` on every push to `main` with zero API keys, checks `/api/health` and `/`, and tests `POST /api/process-query`.
+
+---
+
+## Safety Guarantees & Downstream Dependency Resilience
+
+SpraySafe enforces a **strict boundary between AI parsing and safety-critical medical/dosage data**:
+
+- **Zero Dosage Hallucination**: Wispr Flow and Gemini are only used for speech transcription, messy Hinglish/dialect intent extraction, and bottle label OCR. Every dilution rate, India-ban flag, PPE list, re-entry window, PHI day count, and doctor antidote (`Atropine Sulphate`, `Pralidoxime`, `Diazepam`, `Call 108`) is served deterministically from the curated `pesticides.json` dataset and `emergency-detector.ts`.
+
+| Dependency | Primary Role | If Unavailable, Throttled, or Key Omitted | Marginal Cost Impact |
+| :--- | :--- | :--- | :--- |
+| **Wispr Flow REST / Desktop** | Domain-tuned chemical STT (`dictionary_context` for 50 chemicals + slang) | Falls back to **Gemini Audio** (if key set) or **Browser Web Speech API** (`SpeechRecognition`) | ₹0 fallback path |
+| **Google Gemini API** (`3.5-flash` / `3.5-flash-lite` / `3.8-flash`) | Dialect NLU, audio fallback, bottle label Vision OCR | Falls back to **Multi-Script Transliterator + Levenshtein Fuzzy Matcher** & manual toxicity color-label selector | ₹0 offline/local path |
+| **Browser `speechSynthesis`** | Local TTS playback in 6 Indic/English voices | Text cards, large `108` CTA, and color-coded hazard badges remain readable immediately | ₹0 (client-side) |
+
+---
+
+## Go-To-Market Wedge & Roadmap
+
+### Target Users & Distribution Wedge
+- **Primary Users**: Smallholder farmers, farm spray workers, and Krishi Kendra (agro-input) dealers across India dealing with mixed English chemical labels while wearing wet/gloved hands in the field.
+- **Low-CAC B2B2C Distribution**:
+  1. **Bottle & Counter QR Stickers**: Zero-install web access triggered by QR codes on pesticide bottles and dealer counters at the moment of mixing.
+  2. **FPOs & Agri-Input Brands**: Partner with Farmer Producer Organizations and compliant manufacturers to sponsor safe-usage QR compliance, covering optional AI inference costs while keeping farmer access free.
+
+### Planned Roadmap
+- **Offline-First PWA Caching**: Service Worker asset + JSON precaching so `pesticides.json`, tank calculator, and `Call 108` Emergency Screen load with zero cellular signal in fields.
+- **Direct Bottle QR Landing Routes**: Deep links (e.g., `/q/<chemical>`) opening pre-selected chemical safety + one-tap voice playback for instant retail counter/field scans.
+- **Field Farmer & Dealer Validation Loop**: Logging mispronounced regional brand names from real Krishi Kendra trials into `pesticides.json` aliases and Wispr `dictionary_context`.
+- **Poison Control & Helpline Integration**: Regional helpline presets and state agriculture extension escalation workflows.
