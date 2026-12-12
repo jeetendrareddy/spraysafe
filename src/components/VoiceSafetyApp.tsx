@@ -20,6 +20,7 @@ import {
 } from "@/lib/speech-synthesis";
 import {
   detectScriptLanguage,
+  extractRequestedLanguage,
   parseVoiceCommand,
 } from "@/lib/voice-commands";
 import type {
@@ -196,9 +197,11 @@ export default function VoiceSafetyApp({
         }
       }
 
-      // 2. Auto-detect Indic script so Wispr Flow speaking Kannada/Telugu/Hindi/Punjabi auto-switches UI + TTS
+      // 2. Auto-detect explicit language phrase or Indic script so Wispr Flow / voice switches UI + TTS
       const baseLang = langOverride ?? language;
-      const activeLang = detectScriptLanguage(cleaned, baseLang);
+      const requestedPhraseLang = extractRequestedLanguage(cleaned);
+      const activeLang =
+        requestedPhraseLang ?? detectScriptLanguage(cleaned, baseLang);
       if (activeLang !== language) {
         setLanguage(activeLang);
       }
@@ -209,27 +212,31 @@ export default function VoiceSafetyApp({
       setErrorMessage(null);
 
       const applyQueryResult = (data: QueryResult) => {
+        const finalLang = data.resolvedLanguage ?? activeLang;
+        if (data.resolvedLanguage && data.resolvedLanguage !== activeLang) {
+          setLanguage(data.resolvedLanguage);
+        }
         setResult(data);
         if (data.pesticide) {
           setLastPesticide(data.pesticide);
         }
         if (data.isEmergency) {
           setScreen("emergency");
-          void playVoice(data.responseText, activeLang);
+          void playVoice(data.responseText, finalLang);
           return;
         }
         if (data.confidence === "ambiguous" && data.alternatives.length >= 2) {
           setScreen("disambiguation");
-          void playVoice(data.responseText, activeLang);
+          void playVoice(data.responseText, finalLang);
           return;
         }
         if (data.found && data.pesticide) {
           setScreen("response");
-          void playVoice(data.responseText, activeLang);
+          void playVoice(data.responseText, finalLang);
           return;
         }
         setScreen("not_found");
-        void playVoice(data.responseText, activeLang);
+        void playVoice(data.responseText, finalLang);
       };
 
       try {
@@ -411,7 +418,7 @@ export default function VoiceSafetyApp({
               );
             } else if (errorCode === "audio-capture") {
               showErrorToast(
-                "No microphone found. Check Windows microphone settings or connect a mic."
+                "No microphone found. Check your microphone input in System Sound Settings or connect a mic."
               );
             } else if (errorCode === "network") {
               showErrorToast(

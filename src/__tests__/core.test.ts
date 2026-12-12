@@ -12,6 +12,7 @@ import { buildTemplateResponse, detectIntent } from "@/lib/response-builder";
 import { calculateTankDosage, extractTankVolume } from "@/lib/tank-calculator";
 import {
   detectScriptLanguage,
+  extractRequestedLanguage,
   parseVoiceCommand,
 } from "@/lib/voice-commands";
 
@@ -339,5 +340,34 @@ describe("voice commands and script auto-detection", () => {
     const knNotFound = runLocalQueryEngine("hello testing", "kn-IN", "Monocrotophos");
     expect(knNotFound.found).toBe(false);
     expect(knNotFound.pesticide).toBeNull();
+  });
+
+  it("blocks stale follow-up hijacking on dosage of DDT and How much Urea", () => {
+    const ddt = runLocalQueryEngine(
+      "What is the dosage of DDT?",
+      "en-IN",
+      "Monocrotophos"
+    );
+    expect(ddt.found).toBe(false);
+    expect(ddt.pesticide).toBeNull();
+
+    const urea = runLocalQueryEngine(
+      "How much Urea for a 15L tank?",
+      "en-IN",
+      "Monocrotophos"
+    );
+    expect(urea.found).toBe(false);
+    expect(urea.pesticide).toBeNull();
+  });
+
+  it("distinguishes inline language request from standalone switch_language command", () => {
+    expect(parseVoiceCommand("Chlorpyrifos 30 litre in Kannada")).toBeNull();
+    expect(extractRequestedLanguage("Chlorpyrifos 30 litre in Kannada")).toBe(
+      "kn-IN"
+    );
+    expect(parseVoiceCommand("Speak in Kannada")).toEqual({
+      type: "switch_language",
+      language: "kn-IN",
+    });
   });
 });

@@ -79,6 +79,7 @@ export interface QueryResult {
   tank: TankCalculation;
   tankMix?: TankMixResult | null;
   responseText: string;
+  resolvedLanguage?: SupportedLanguage;
   confidence: "high" | "low" | "ambiguous";
   engineUsed: "gemini" | "local";
 }

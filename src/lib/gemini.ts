@@ -177,14 +177,12 @@ Rules:
     secondChem = localHits[1];
   }
 
-  const explicitUnknownChemical = /\b(?:what|how)\s+about\s+[a-z0-9-]{2,}/i.test(
-    transcript
-  );
   const allowFollowUp =
     !firstChem &&
     Boolean(lastPesticideName) &&
-    !explicitUnknownChemical &&
-    (parsed.is_followup === true || isFollowUpQuery(transcript));
+    (typeof parsed.is_followup === "boolean"
+      ? parsed.is_followup
+      : isFollowUpQuery(transcript));
 
   const matched =
     firstChem ??
@@ -236,6 +234,7 @@ Rules:
     tank,
     tankMix,
     responseText,
+    resolvedLanguage: requestedLang,
     confidence: matched ? "high" : "low",
     engineUsed: "gemini",
   };

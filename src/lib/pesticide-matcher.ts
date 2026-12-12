@@ -191,7 +191,7 @@ export function findPesticide(transcript: string): MatchResult {
 
   // 3. Fuzzy Levenshtein matching across 1-word, 2-word, and 3-word probes
   const tokens = phoneticTranscript.split(/\s+/).filter((t) => t.length >= 2);
-  const probes = [...tokens.filter((t) => t.length >= 3)];
+  const probes = [...tokens.filter((t) => t.length >= 5)];
   for (let i = 0; i < tokens.length - 1; i++) {
     probes.push(tokens[i] + tokens[i + 1]);
   }
@@ -204,7 +204,7 @@ export function findPesticide(transcript: string): MatchResult {
   for (const p of pesticides) {
     const targets = [p.name, ...p.aliases]
       .map((a) => normalizePhoneticAscii(transliterateToPhonetic(a)).replace(/\s+/g, ""))
-      .filter((t) => t.length >= 4);
+      .filter((t) => t.length >= 5);
 
     let bestRatio = Infinity;
     let bestDist = Infinity;
@@ -266,8 +266,21 @@ export function isFollowUpQuery(transcript: string): boolean {
   const trimmed = transcript.trim();
   if (!trimmed) return false;
 
-  // Reject queries explicitly asking about another chemical/entity (e.g. "What about DDT?")
-  if (/\b(?:what|how)\s+about\s+[a-z0-9-]{2,}/i.test(trimmed)) {
+  // Reject queries naming an unrecognized subject after of/for/about/on/with (e.g. "dosage of DDT?", "What about DDT?")
+  if (
+    /\b(?:of|for|about|on|with)\s+(?!this\b|it\b|that\b|the\b|a\b|an\b|my\b|our\b|spray\b|spraying\b|field\b|crop\b|crops\b|harvest\b|re-?entry\b|tank\b|\d+\b|ten\b|fifteen\b|twenty\b|thirty\b|fifty\b|hundred\b)[a-z][a-z0-9-]{2,}/i.test(
+      trimmed
+    )
+  ) {
+    return false;
+  }
+
+  // Reject queries starting with "how much <unknown_word>" (e.g. "How much Urea for a 15L tank?")
+  if (
+    /^how\s+much\s+(?!is\b|for\b|in\b|to\b|do\b|should\b|water\b|tank\b|ml\b|time\b|wait\b|dose\b|dosage\b|can\b|does\b|it\b|this\b|that\b)[a-z][a-z0-9-]{2,}/i.test(
+      trimmed
+    )
+  ) {
     return false;
   }
 
