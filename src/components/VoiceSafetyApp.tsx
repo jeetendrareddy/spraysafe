@@ -607,7 +607,7 @@ export default function VoiceSafetyApp({
       window.removeEventListener("pointerup", onPointerUp);
       document.removeEventListener("paste", onPaste);
     };
-  }, [isWisprListening, photoModalOpen, screen, settingsOpen, submitTranscript]);
+  }, [isWisprListening, mobileKeyboardOpen, photoModalOpen, screen, settingsOpen, submitTranscript]);
 
   const handleWisprCatcherChange = useCallback(
     (rawValue: string) => {
@@ -620,18 +620,15 @@ export default function VoiceSafetyApp({
       }
       setTranscript(wisprCatcherBufferRef.current);
       latestTranscriptRef.current = wisprCatcherBufferRef.current;
-      setIsWisprListening(true);
-      setScreen("listening");
       if (wisprCatcherTimerRef.current) clearTimeout(wisprCatcherTimerRef.current);
       wisprCatcherTimerRef.current = setTimeout(() => {
         const text = wisprCatcherBufferRef.current.trim();
         wisprCatcherBufferRef.current = "";
-        setIsWisprListening(false);
         if (!text) return;
         stopSpeaking();
         unlockSpeechSynthesis();
         void submitTranscript(text, undefined, "wispr");
-      }, 650);
+      }, 350);
     },
     [submitTranscript]
   );
@@ -840,8 +837,8 @@ export default function VoiceSafetyApp({
         <input
           ref={wisprCatcherRef}
           type="text"
-          aria-hidden="true"
-          tabIndex={-1}
+          aria-label="Wispr Flow voice input"
+          tabIndex={0}
           autoComplete="off"
           onChange={(e) => handleWisprCatcherChange(e.target.value)}
           onBlur={() => {
@@ -851,7 +848,7 @@ export default function VoiceSafetyApp({
               setMobileKeyboardOpen(false);
             }, 150);
           }}
-          className="pointer-events-none fixed left-0 top-0 h-px w-px text-base opacity-0"
+          className="pointer-events-none fixed left-0 top-0 h-6 w-40 text-base opacity-0"
         />
       )}
     </div>
