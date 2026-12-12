@@ -127,4 +127,4 @@
   - Maximize **pure Voice-First Flow (15%)** — e.g., voice commands to switch language, trigger follow-up dilution, ask for PPE/PHI/antidote, or escalate emergency without clicking buttons.
   - Ensure latest commits (including Wispr badges + dictionary viewer) are committed, pushed to `origin/main`, and deployed to Vercel + verified offline in Docker.
 - [ ] **Prepare Round 2 Jury 4-Pillar Answers (25% each):** Market sizing, Moat/QR wedge, Tech delivery, and **Risks & Challenges** (misrecognition, dosage liability, offline farms, API outages — already engineered into SpraySafe).
-- [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` printed (wrap-around bottle labels + table card) + bottle + glove.
+- [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` and both demo bottle photos downloaded to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/` — print in color (cut Page 1 labels for an empty 500 ml bottle + keep Page 2 table card) + 1 pair of gloves.
