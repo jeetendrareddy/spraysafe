@@ -1,24 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { detectEmergency } from "@/lib/emergency-detector";
 import { isGeminiAvailable, processWithGemini } from "@/lib/gemini";
-import { findPesticide, findPesticideByName } from "@/lib/pesticide-matcher";
-import {
-  buildDisambiguationResponse,
-  buildEmergencyResponse,
-  buildNotFoundResponse,
-  buildTemplateResponse,
-  detectIntent,
-} from "@/lib/response-builder";
-import { calculateTankDosage } from "@/lib/tank-calculator";
-import type { QueryResult, SupportedLanguage } from "@/lib/types";
+import { runLocalQueryEngine } from "@/lib/local-query-engine";
+import { findPesticideByName, isFollowUpQuery } from "@/lib/pesticide-matcher";
+import { buildEmergencyResponse } from "@/lib/response-builder";
+import type { SupportedLanguage } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const transcript: string = typeof body?.transcript === "string" ? body.transcript : "";
+    const transcript: string =
+      typeof body?.transcript === "string" ? body.transcript : "";
     const language: SupportedLanguage = body?.language || "en-IN";
     const lastPesticideName: string | null =
-      typeof body?.lastPesticideName === "string" ? body.lastPesticideName : null;
+      typeof body?.lastPesticideName === "string"
+        ? body.lastPesticideName
+        : null;
 
     const overrideGeminiKey = request.headers.get("x-gemini-key");
 
@@ -29,7 +26,7 @@ export async function POST(request: NextRequest) {
     // Always run deterministic emergency check first
     const emergency = detectEmergency(transcript);
 
-    // Optional AI path when GEMINI_API_KEY is available
+    // Optional AI path when GEMINI_API_KEY is available (NLU only; responses remain 100% deterministic)
     if (isGeminiAvailable(overrideGeminiKey)) {
       try {
         const result = await processWithGemini(
@@ -41,12 +38,22 @@ export async function POST(request: NextRequest) {
         if (emergency.isEmergency) {
           result.isEmergency = true;
           result.emergencySymptoms = Array.from(
-            new Set([...result.emergencySymptoms, ...emergency.detectedSymptoms])
+            new Set([
+              ...result.emergencySymptoms,
+              ...emergency.detectedSymptoms,
+            ])
           );
+          const canInherit =
+            !result.pesticide &&
+            Boolean(lastPesticideName) &&
+            isFollowUpQuery(transcript);
           const chem =
             result.pesticide ??
-            (lastPesticideName ? findPesticideByName(lastPesticideName) : null);
+            (canInherit && lastPesticideName
+              ? findPesticideByName(lastPesticideName)
+              : null);
           result.pesticide = chem;
+          result.found = Boolean(chem);
           result.responseText = buildEmergencyResponse(chem, language);
         }
         return NextResponse.json(result);
@@ -55,81 +62,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Zero-key local matching engine
-    const matchResult = findPesticide(transcript);
-    const contextPesticide =
-      matchResult.match ??
-      (lastPesticideName ? findPesticideByName(lastPesticideName) : null);
-
-    if (emergency.isEmergency) {
-      const result: QueryResult = {
-        found: Boolean(contextPesticide),
-        pesticide: contextPesticide,
-        alternatives: [],
-        intent: "first_aid",
-        isEmergency: true,
-        emergencySymptoms: emergency.detectedSymptoms,
-        tank: { tankLitres: 15, isCustomTank: false, scaledDilution: "" },
-        responseText: buildEmergencyResponse(contextPesticide, language),
-        confidence: "high",
-        engineUsed: "local",
-      };
-      return NextResponse.json(result);
-    }
-
-    if (
-      matchResult.confidence === "ambiguous" &&
-      matchResult.alternatives.length >= 2
-    ) {
-      const result: QueryResult = {
-        found: true,
-        pesticide: null,
-        alternatives: matchResult.alternatives,
-        intent: "general",
-        isEmergency: false,
-        emergencySymptoms: [],
-        tank: { tankLitres: 15, isCustomTank: false, scaledDilution: "" },
-        responseText: buildDisambiguationResponse(
-          matchResult.alternatives,
-          language
-        ),
-        confidence: "ambiguous",
-        engineUsed: "local",
-      };
-      return NextResponse.json(result);
-    }
-
-    if (contextPesticide) {
-      const tank = calculateTankDosage(contextPesticide, transcript);
-      const intent = detectIntent(transcript);
-      const result: QueryResult = {
-        found: true,
-        pesticide: contextPesticide,
-        alternatives: [],
-        intent,
-        isEmergency: false,
-        emergencySymptoms: [],
-        tank,
-        responseText: buildTemplateResponse(contextPesticide, tank, language),
-        confidence: matchResult.match ? matchResult.confidence : "high",
-        engineUsed: "local",
-      };
-      return NextResponse.json(result);
-    }
-
-    const notFoundResult: QueryResult = {
-      found: false,
-      pesticide: null,
-      alternatives: [],
-      intent: "general",
-      isEmergency: false,
-      emergencySymptoms: [],
-      tank: { tankLitres: 15, isCustomTank: false, scaledDilution: "" },
-      responseText: buildNotFoundResponse(language),
-      confidence: "low",
-      engineUsed: "local",
-    };
-    return NextResponse.json(notFoundResult);
+    // Zero-key shared deterministic matching engine
+    return NextResponse.json(
+      runLocalQueryEngine(transcript, language, lastPesticideName)
+    );
   } catch (error) {
     console.error("Process query error:", error);
     return NextResponse.json(

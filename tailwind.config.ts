@@ -27,6 +27,7 @@ const config: Config = {
           "Inter",
           "Noto Sans Devanagari",
           "Noto Sans Telugu",
+          "Noto Sans Kannada",
           "Noto Sans Gurmukhi",
           "Nirmala UI",
           "Mangal",

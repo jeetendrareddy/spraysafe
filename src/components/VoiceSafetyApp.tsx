@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WavAudioRecorder } from "@/lib/audio-recorder";
 import { UI_STRINGS } from "@/lib/i18n";
+import { runLocalQueryEngine } from "@/lib/local-query-engine";
 import {
   buildEmergencyResponse,
+  buildTankMixResponse,
   buildTemplateResponse,
 } from "@/lib/response-builder";
 import {
@@ -16,6 +18,10 @@ import {
   stopSpeaking,
   unlockSpeechSynthesis,
 } from "@/lib/speech-synthesis";
+import {
+  detectScriptLanguage,
+  parseVoiceCommand,
+} from "@/lib/voice-commands";
 import type {
   AppScreenState,
   CaptureSource,
@@ -37,20 +43,33 @@ import VoiceStageCard from "./VoiceStageCard";
 
 interface VoiceSafetyAppProps {
   initialCapabilities: ServerCapabilities;
+  initialResult?: QueryResult | null;
+  initialCaptureSource?: CaptureSource;
 }
 
 export default function VoiceSafetyApp({
   initialCapabilities,
+  initialResult = null,
+  initialCaptureSource,
 }: VoiceSafetyAppProps) {
   const [language, setLanguage] = useState<SupportedLanguage>("en-IN");
-  const [screen, setScreen] = useState<AppScreenState>("idle");
-  const [transcript, setTranscript] = useState("");
-  const [result, setResult] = useState<QueryResult | null>(null);
-  const [lastPesticide, setLastPesticide] = useState<Pesticide | null>(null);
+  const [screen, setScreen] = useState<AppScreenState>(
+    initialResult?.pesticide ? "response" : "idle"
+  );
+  const [transcript, setTranscript] = useState(
+    initialResult?.pesticide?.name ?? ""
+  );
+  const [result, setResult] = useState<QueryResult | null>(initialResult);
+  const [lastPesticide, setLastPesticide] = useState<Pesticide | null>(
+    initialResult?.pesticide ?? null
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isOfflineFallback, setIsOfflineFallback] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [captureSource, setCaptureSource] = useState<CaptureSource>("wispr");
+  const [captureSource, setCaptureSource] = useState<CaptureSource>(
+    initialCaptureSource ?? "wispr"
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [isWisprListening, setIsWisprListening] = useState(false);
@@ -73,9 +92,20 @@ export default function VoiceSafetyApp({
   const wisprCatcherTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprCatcherBufferRef = useRef("");
   const lastWinCtrlAtRef = useRef<number>(0);
+  const voiceCmdHandlersRef = useRef<{
+    switchLanguage: (lang: SupportedLanguage) => void;
+    selectPesticide: (p: Pesticide, source: CaptureSource) => void;
+    resetToIdle: () => void;
+  } | null>(null);
 
   useEffect(() => {
     setBrowserSttSupported(isBrowserSpeechSupported());
+    if (
+      process.env.NODE_ENV === "production" &&
+      "serviceWorker" in navigator
+    ) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
   }, []);
 
   const hasAiKey =
@@ -84,11 +114,12 @@ export default function VoiceSafetyApp({
     geminiOverrideKey.trim().length > 0 ||
     wisprOverrideKey.trim().length > 0;
 
+  // Use Browser Web Speech API whenever supported and Wispr REST API key isn't configured
+  // (avoids trapping noisy ambient halls in 12s WAV recording when no Wispr key is active).
   const useServerStt =
     initialCapabilities.wisprConfigured ||
     wisprOverrideKey.trim().length > 0 ||
-    initialCapabilities.geminiConfigured ||
-    geminiOverrideKey.trim().length > 0;
+    !browserSttSupported;
 
   const playVoice = useCallback(
     async (text: string, langOverride?: SupportedLanguage) => {
@@ -121,17 +152,85 @@ export default function VoiceSafetyApp({
       langOverride?: SupportedLanguage,
       sourceOverride: CaptureSource = "voice"
     ) => {
-      const activeLang = langOverride ?? language;
       const cleaned = spokenText.trim();
       if (!cleaned) {
         showErrorToast();
         return;
       }
 
+      // 1. Check hands-free voice commands first
+      const cmd = parseVoiceCommand(cleaned);
+      if (cmd) {
+        if (cmd.type === "switch_language") {
+          voiceCmdHandlersRef.current?.switchLanguage(cmd.language);
+          return;
+        }
+        if (cmd.type === "repeat") {
+          if (screen === "emergency") {
+            void playVoice(
+              buildEmergencyResponse(
+                result?.pesticide ?? lastPesticide,
+                language
+              ),
+              language
+            );
+          } else if (result?.responseText) {
+            void playVoice(result.responseText, language);
+          }
+          return;
+        }
+        if (
+          cmd.type === "select_option" &&
+          screen === "disambiguation" &&
+          result?.alternatives?.[cmd.index]
+        ) {
+          voiceCmdHandlersRef.current?.selectPesticide(
+            result.alternatives[cmd.index],
+            "voice"
+          );
+          return;
+        }
+        if (cmd.type === "reset") {
+          voiceCmdHandlersRef.current?.resetToIdle();
+          return;
+        }
+      }
+
+      // 2. Auto-detect Indic script so Wispr Flow speaking Kannada/Telugu/Hindi/Punjabi auto-switches UI + TTS
+      const baseLang = langOverride ?? language;
+      const activeLang = detectScriptLanguage(cleaned, baseLang);
+      if (activeLang !== language) {
+        setLanguage(activeLang);
+      }
+
       setCaptureSource(sourceOverride);
       setTranscript(cleaned);
       setScreen("processing");
       setErrorMessage(null);
+
+      const applyQueryResult = (data: QueryResult) => {
+        setResult(data);
+        if (data.pesticide) {
+          setLastPesticide(data.pesticide);
+        }
+        if (data.isEmergency) {
+          setScreen("emergency");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+        if (data.confidence === "ambiguous" && data.alternatives.length >= 2) {
+          setScreen("disambiguation");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+        if (data.found && data.pesticide) {
+          setScreen("response");
+          void playVoice(data.responseText, activeLang);
+          return;
+        }
+        setScreen("not_found");
+        void playVoice(data.responseText, activeLang);
+      };
 
       try {
         const headers: Record<string, string> = {
@@ -149,6 +248,7 @@ export default function VoiceSafetyApp({
             language: activeLang,
             lastPesticideName: lastPesticide?.name ?? null,
           }),
+          signal: AbortSignal.timeout(4500),
         });
 
         if (!res.ok) {
@@ -156,34 +256,17 @@ export default function VoiceSafetyApp({
         }
 
         const data: QueryResult = await res.json();
-        setResult(data);
-
-        if (data.pesticide) {
-          setLastPesticide(data.pesticide);
-        }
-
-        if (data.isEmergency) {
-          setScreen("emergency");
-          void playVoice(data.responseText, activeLang);
-          return;
-        }
-
-        if (data.confidence === "ambiguous" && data.alternatives.length >= 2) {
-          setScreen("disambiguation");
-          void playVoice(data.responseText, activeLang);
-          return;
-        }
-
-        if (data.found && data.pesticide) {
-          setScreen("response");
-          void playVoice(data.responseText, activeLang);
-          return;
-        }
-
-        setScreen("not_found");
-        void playVoice(data.responseText, activeLang);
+        setIsOfflineFallback(false);
+        applyQueryResult(data);
       } catch {
-        showErrorToast();
+        // Offline / slow-network field engine fallback directly in the browser
+        const offlineResult = runLocalQueryEngine(
+          cleaned,
+          activeLang,
+          lastPesticide?.name ?? null
+        );
+        setIsOfflineFallback(true);
+        applyQueryResult(offlineResult);
       }
     },
     [
@@ -191,6 +274,8 @@ export default function VoiceSafetyApp({
       language,
       lastPesticide,
       playVoice,
+      result,
+      screen,
       showErrorToast,
     ]
   );
@@ -205,7 +290,7 @@ export default function VoiceSafetyApp({
         const base64Wav = await recorder.stopAndGetBase64Wav();
         if (!heardSound) {
           showErrorToast(
-            "No sound detected from your microphone. Check if your mic is muted or if 'Virtual Audio Cable' is selected instead of Realtek Mic in Windows Sound Settings."
+            "No sound detected from your microphone. Check your microphone input in System Sound Settings."
           );
           return;
         }
@@ -657,15 +742,26 @@ export default function VoiceSafetyApp({
       setLanguage(newLang);
       stopSpeaking();
       if (screen === "response" && result?.pesticide) {
-        const updatedText = buildTemplateResponse(
-          result.pesticide,
-          result.tank,
-          newLang
-        );
+        const updatedText = result.tankMix
+          ? buildTankMixResponse(
+              result.tankMix,
+              result.pesticide,
+              result.tank,
+              newLang
+            )
+          : buildTemplateResponse(
+              result.pesticide,
+              result.tank,
+              newLang,
+              result.intent
+            );
         setResult({ ...result, responseText: updatedText });
         void playVoice(updatedText, newLang);
       } else if (screen === "emergency") {
-        const emergText = buildEmergencyResponse(lastPesticide, newLang);
+        const emergText = buildEmergencyResponse(
+          result?.pesticide ?? lastPesticide,
+          newLang
+        );
         void playVoice(emergText, newLang);
       }
     },
@@ -673,14 +769,15 @@ export default function VoiceSafetyApp({
   );
 
   const handleSelectPesticide = useCallback(
-    (pesticide: Pesticide) => {
+    (pesticide: Pesticide, source: CaptureSource = "photo") => {
+      unlockSpeechSynthesis();
       const tank = {
         tankLitres: 15,
         isCustomTank: false,
         scaledDilution: pesticide.dilution_ml_per_15L,
       };
       const text = buildTemplateResponse(pesticide, tank, language);
-      setCaptureSource("photo");
+      setCaptureSource(source);
       setLastPesticide(pesticide);
       setTranscript(pesticide.name);
       setResult({
@@ -691,6 +788,7 @@ export default function VoiceSafetyApp({
         isEmergency: false,
         emergencySymptoms: [],
         tank,
+        tankMix: null,
         responseText: text,
         confidence: "high",
         engineUsed: "local",
@@ -700,6 +798,12 @@ export default function VoiceSafetyApp({
     },
     [language, playVoice]
   );
+
+  voiceCmdHandlersRef.current = {
+    switchLanguage: handleLanguageChange,
+    selectPesticide: handleSelectPesticide,
+    resetToIdle: cancelListening,
+  };
 
   const handleTriggerEmergency = useCallback(() => {
     unlockSpeechSynthesis();
@@ -726,7 +830,9 @@ export default function VoiceSafetyApp({
         onSelectLanguage={handleLanguageChange}
         onBack={() => {
           stopSpeaking();
-          setScreen(result?.pesticide ? "response" : "idle");
+          setScreen(
+            result?.pesticide && !result.isEmergency ? "response" : "idle"
+          );
         }}
         onReplayVoice={() =>
           void playVoice(buildEmergencyResponse(chem, language))
@@ -776,6 +882,7 @@ export default function VoiceSafetyApp({
             result={result}
             captureSource={captureSource}
             isSpeaking={isSpeaking}
+            isOfflineFallback={isOfflineFallback}
             onStartWisprMode={startWisprListeningFromCard}
             onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
             onOpenWisprSettings={() => setSettingsOpen(true)}
@@ -789,7 +896,7 @@ export default function VoiceSafetyApp({
           <DisambiguationCard
             language={language}
             alternatives={result.alternatives}
-            onSelectPesticide={handleSelectPesticide}
+            onSelectPesticide={(p) => handleSelectPesticide(p, "voice")}
             onRetryMic={() => void startListening()}
           />
         )}
@@ -808,6 +915,7 @@ export default function VoiceSafetyApp({
       <ApiKeyBanner
         language={language}
         hasAiKey={hasAiKey}
+        isOfflineFallback={isOfflineFallback}
         dismissed={bannerDismissed}
         onDismiss={() => setBannerDismissed(true)}
         showFooter={true}
@@ -836,7 +944,7 @@ export default function VoiceSafetyApp({
           language={language}
           geminiOverrideKey={geminiOverrideKey}
           onClose={() => setPhotoModalOpen(false)}
-          onPesticideFound={handleSelectPesticide}
+          onPesticideFound={(p) => handleSelectPesticide(p, "photo")}
         />
       )}
 

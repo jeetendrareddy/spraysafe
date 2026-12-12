@@ -4,50 +4,108 @@ import type {
   QueryIntent,
   SupportedLanguage,
   TankCalculation,
+  TankMixResult,
 } from "./types";
 
 /**
- * Detects the farmer's primary question intent from transcript keywords.
+ * Detects the farmer's primary question intent from transcript keywords across 6 languages.
  */
 export function detectIntent(transcript: string): QueryIntent {
   const lower = transcript.toLowerCase();
-  if (
-    /kitna|dose|dosage|ml|litre|liter|tank|daal|dal|mix|प्रमाण|मात्रा|మోతాదు|ਮਾਤਰਾ/.test(
-      lower
-    )
-  ) {
-    return "dosage";
+  if (/harvest|phi|katai|kaat|कटाई|कापणी|కోత|ਕਟਾਈ|ಕೊಯ್ಲು/.test(lower)) {
+    return "phi";
   }
   if (
-    /ppe|glove|mask|boot|pehen|pehn|gear|kapd|सुरक्षा|हातमोजे|మాస్క్|ਦਸਤਾਨੇ/.test(
-      lower
-    )
-  ) {
-    return "safety_gear";
-  }
-  if (
-    /re-?entry|enter|kab jaa|ghante|hours|वापस|खेत में|प्रवेश|పొలంలోకి|ਖੇਤ ਵਿੱਚ/.test(
+    /re-?entry|enter|kab jaa|ghante|hours|वापस|खेत में|प्रवेश|పొలంలోకి|ਖੇਤ ਵਿੱਚ|ಹೊಲ|ಗಂಟೆ/.test(
       lower
     )
   ) {
     return "reentry";
   }
   if (
-    /harvest|phi|katai|kaat|कटाई|कापणी|కోత|ਕਟਾਈ/.test(lower)
+    /ppe|glove|mask|boot|goggle|apron|pehen|pehn|wear|gear|kapd|सुरक्षा|हातमोजे|మాస్క్|ਦਸਤਾਨੇ|ಕೈಗವಸು|ಮಾಸ್ಕ್/.test(
+      lower
+    )
   ) {
-    return "phi";
+    return "safety_gear";
+  }
+  if (
+    /kitna|dose|dosage|ml|litre|liter|tank|daal|dal|mix|प्रमाण|मात्रा|మోతాదు|ਮਾਤਰਾ|ಎಷ್ಟು|ಪ್ರಮಾಣ|ಟ್ಯಾಂಕ್|ಲೀಟರ್/.test(
+      lower
+    )
+  ) {
+    return "dosage";
   }
   return "general";
 }
 
+function buildPhiSentence(pesticide: Pesticide, lang: SupportedLanguage): string {
+  switch (lang) {
+    case "hi-IN":
+      return `${pesticide.name}: कटाई कम से कम ${pesticide.phi_days} दिन बाद करें। छिड़काव के ${pesticide.reentry_hours} घंटे बाद ही खेत में जाएँ।`;
+    case "mr-IN":
+      return `${pesticide.name}: ${pesticide.phi_days} दिवस पीक कापू नका. फवारणीनंतर ${pesticide.reentry_hours} तासांनी शेतात जा.`;
+    case "te-IN":
+      return `${pesticide.name}: ${pesticide.phi_days} రోజుల ముందు పంట కోయకండి. స్ప్రే చేసిన ${pesticide.reentry_hours} గంటల తర్వాత పొలంలోకి వెళ్ళండి.`;
+    case "pa-IN":
+      return `${pesticide.name}: ${pesticide.phi_days} ਦਿਨ ਪਹਿਲਾਂ ਫ਼ਸਲ ਨਾ ਕੱਟੋ। ਸਪਰੇਅ ਤੋਂ ${pesticide.reentry_hours} ਘੰਟੇ ਬਾਅਦ ਹੀ ਖੇਤ ਵਿੱਚ ਜਾਓ।`;
+    case "kn-IN":
+      return `${pesticide.name}: ${pesticide.phi_days} ದಿನಗಳ ಮೊದಲು ಕೊಯ್ಲು ಮಾಡಬೇಡಿ. ಸಿಂಪಡಿಸಿದ ${pesticide.reentry_hours} ಗಂಟೆಗಳ ನಂತರವೇ ಹೊಲಕ್ಕೆ ಪ್ರವೇಶಿಸಿ.`;
+    default:
+      return `${pesticide.name}: Wait ${pesticide.phi_days} days before harvest, and re-enter the field only after ${pesticide.reentry_hours} hours.`;
+  }
+}
+
+function buildSafetyGearSentence(
+  pesticide: Pesticide,
+  ppeText: string,
+  lang: SupportedLanguage
+): string {
+  switch (lang) {
+    case "hi-IN":
+      return `${pesticide.name} छिड़कते समय ${ppeText} ज़रूर पहनें। ${pesticide.reentry_hours} घंटे बाद ही खेत में जाएँ।`;
+    case "mr-IN":
+      return `${pesticide.name} फवारताना ${ppeText} नक्की वापरा. ${pesticide.reentry_hours} तासांनी शेतात जा.`;
+    case "te-IN":
+      return `${pesticide.name} స్ప్రే చేసేటప్పుడు ${ppeText} తప్పకుండా ధరించండి. ${pesticide.reentry_hours} గంటల తర్వాత పొలంలోకి వెళ్ళండి.`;
+    case "pa-IN":
+      return `${pesticide.name} ਸਪਰੇਅ ਕਰਦੇ ਸਮੇਂ ${ppeText} ਜ਼ਰੂਰ ਪਹਿਨੋ। ${pesticide.reentry_hours} ਘੰਟੇ ਬਾਅਦ ਹੀ ਖੇਤ ਵਿੱਚ ਜਾਓ।`;
+    case "kn-IN":
+      return `${pesticide.name} ಸಿಂಪಡಿಸುವಾಗ ${ppeText} ತಪ್ಪದೇ ಧರಿಸಿ. ${pesticide.reentry_hours} ಗಂಟೆಗಳ ನಂತರವೇ ಹೊಲಕ್ಕೆ ಪ್ರವೇಶಿಸಿ.`;
+    default:
+      return `When spraying ${pesticide.name}, wear ${ppeText}. Re-enter the field after ${pesticide.reentry_hours} hours.`;
+  }
+}
+
+function buildReentrySentence(
+  pesticide: Pesticide,
+  lang: SupportedLanguage
+): string {
+  switch (lang) {
+    case "hi-IN":
+      return `${pesticide.name} छिड़काव के ${pesticide.reentry_hours} घंटे बाद ही खेत में जाएँ। कटाई ${pesticide.phi_days} दिन बाद करें।`;
+    case "mr-IN":
+      return `${pesticide.name} फवारणीनंतर ${pesticide.reentry_hours} तासांनी शेतात जा. ${pesticide.phi_days} दिवस पीक कापू नका.`;
+    case "te-IN":
+      return `${pesticide.name} స్ప్రే చేసిన ${pesticide.reentry_hours} గంటల తర్వాత మాత్రమే పొలంలోకి వెళ్ళండి. ${pesticide.phi_days} రోజుల ముందు కోయకండి.`;
+    case "pa-IN":
+      return `${pesticide.name} ਸਪਰੇਅ ਤੋਂ ${pesticide.reentry_hours} ਘੰਟੇ ਬਾਅਦ ਹੀ ਖੇਤ ਵਿੱਚ ਜਾਓ। ${pesticide.phi_days} ਦਿਨ ਪਹਿਲਾਂ ਫ਼ਸਲ ਨਾ ਕੱਟੋ।`;
+    case "kn-IN":
+      return `${pesticide.name} ಸಿಂಪಡಿಸಿದ ${pesticide.reentry_hours} ಗಂಟೆಗಳ ನಂತರವೇ ಹೊಲಕ್ಕೆ ಪ್ರವೇಶಿಸಿ. ${pesticide.phi_days} ದಿನಗಳ ಮೊದಲು ಕೊಯ್ಲು ಮಾಡಬೇಡಿ.`;
+    default:
+      return `Re-enter the field ${pesticide.reentry_hours} hours after spraying ${pesticide.name}. Wait ${pesticide.phi_days} days before harvest.`;
+  }
+}
+
 /**
- * Generates a natural spoken & readable safety response in the active language
- * without needing any external AI key.
+ * Generates a deterministic, intent-focused spoken & readable safety response
+ * in the active language using verified pesticides.json data.
  */
 export function buildTemplateResponse(
   pesticide: Pesticide,
   tank: TankCalculation,
-  lang: SupportedLanguage
+  lang: SupportedLanguage,
+  intent: QueryIntent = "general"
 ): string {
   const t = UI_STRINGS[lang];
   const ppeText = pesticide.ppe_required.map((k) => t.ppeNames[k]).join(", ");
@@ -70,6 +128,16 @@ export function buildTemplateResponse(
     }
   }
 
+  if (intent === "phi") {
+    return buildPhiSentence(pesticide, lang);
+  }
+  if (intent === "safety_gear") {
+    return buildSafetyGearSentence(pesticide, ppeText, lang);
+  }
+  if (intent === "reentry") {
+    return buildReentrySentence(pesticide, lang);
+  }
+
   switch (lang) {
     case "hi-IN":
       return `${pesticide.name} — ${hazardText}। ${tank.tankLitres} लीटर टैंक में ${tank.scaledDilution} डालें। ${ppeText} ज़रूर पहनें। छिड़काव के ${pesticide.reentry_hours} घंटे बाद ही खेत में जाएँ। कटाई ${pesticide.phi_days} दिन बाद करें। गलती से निगलने पर उल्टी न कराएँ, डॉक्टर को बोलें ${pesticide.antidote} दें।`;
@@ -84,6 +152,20 @@ export function buildTemplateResponse(
     default:
       return `${pesticide.name} — ${hazardText}. Mix ${tank.scaledDilution} in a ${tank.tankLitres} litre tank. Wear ${ppeText}. Re-enter the field after ${pesticide.reentry_hours} hours, and wait ${pesticide.phi_days} days before harvest. If swallowed, do not induce vomiting — tell the doctor: ${pesticide.antidote}.`;
   }
+}
+
+export function buildTankMixResponse(
+  tankMix: TankMixResult,
+  primary: Pesticide,
+  tank: TankCalculation,
+  lang: SupportedLanguage
+): string {
+  const verdictPrefix =
+    tankMix.status === "danger"
+      ? `${tankMix.title}: ${tankMix.chemicals[0]} + ${tankMix.chemicals[1]}. ${tankMix.reason}`
+      : `${tankMix.title}: ${tankMix.chemicals[0]} + ${tankMix.chemicals[1]}. ${tankMix.reason}`;
+  const detail = buildTemplateResponse(primary, tank, lang, "dosage");
+  return `${verdictPrefix} ${detail}`;
 }
 
 export function buildEmergencyResponse(

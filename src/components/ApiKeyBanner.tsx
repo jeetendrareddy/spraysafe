@@ -7,6 +7,7 @@ import type { SupportedLanguage } from "@/lib/types";
 interface ApiKeyBannerProps {
   language: SupportedLanguage;
   hasAiKey: boolean;
+  isOfflineFallback?: boolean;
   dismissed: boolean;
   onDismiss: () => void;
   showFooter?: boolean;
@@ -15,6 +16,7 @@ interface ApiKeyBannerProps {
 export default function ApiKeyBanner({
   language,
   hasAiKey,
+  isOfflineFallback = false,
   dismissed,
   onDismiss,
   showFooter = true,
@@ -34,8 +36,16 @@ export default function ApiKeyBanner({
           }`}
         >
           <div className="flex items-center gap-2">
-            {hasAiKey && <Sparkles className="h-4 w-4 shrink-0 text-brand-cta" />}
-            <span>{hasAiKey ? t.aiBannerText : t.browserBannerText}</span>
+            {(hasAiKey || isOfflineFallback) && (
+              <Sparkles className="h-4 w-4 shrink-0 text-brand-cta" />
+            )}
+            <span>
+              {isOfflineFallback
+                ? "Offline Field Engine Active · Works Without Internet"
+                : hasAiKey
+                  ? t.aiBannerText
+                  : t.browserBannerText}
+            </span>
           </div>
           <button
             type="button"

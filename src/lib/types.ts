@@ -18,7 +18,7 @@ export type QueryIntent =
   | "first_aid"
   | "general";
 
-export type CaptureSource = "wispr" | "voice" | "photo" | "chip";
+export type CaptureSource = "wispr" | "voice" | "photo" | "chip" | "qr";
 
 export type AppScreenState =
   | "idle"
@@ -62,6 +62,13 @@ export interface TankCalculation {
   scaledDilution: string;
 }
 
+export interface TankMixResult {
+  chemicals: [string, string];
+  status: "danger" | "caution" | "compatible";
+  title: string;
+  reason: string;
+}
+
 export interface QueryResult {
   found: boolean;
   pesticide: Pesticide | null;
@@ -70,6 +77,7 @@ export interface QueryResult {
   isEmergency: boolean;
   emergencySymptoms: string[];
   tank: TankCalculation;
+  tankMix?: TankMixResult | null;
   responseText: string;
   confidence: "high" | "low" | "ambiguous";
   engineUsed: "gemini" | "local";

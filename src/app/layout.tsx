@@ -1,10 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SpraySafe — Voice Pesticide Safety Guard",
   description:
     "Voice-first pesticide safety companion for Indian farmers. Speak a pesticide name to hear dilution, PPE, re-entry wait, and emergency antidote.",
+  manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#166534",
 };
 
 export default function RootLayout({

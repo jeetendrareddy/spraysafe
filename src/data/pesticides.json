@@ -3,7 +3,20 @@
     {
       "id": 1,
       "name": "Monocrotophos",
-      "aliases": ["lal dawai", "mono", "nuvacron", "monocil", "monostar", "मोनोक्रोटोफोस", "मोनोक्रोटोफॉस", "लाल दवाई", "మోనోక్రోటోఫాస్", "ਮੋਨੋਕਰੋਟੋਫਾਸ"],
+      "aliases": [
+        "lal dawai",
+        "mono",
+        "nuvacron",
+        "monocil",
+        "monostar",
+        "मोनोक्रोटोफोस",
+        "मोनोक्रोटोफॉस",
+        "लाल दवाई",
+        "మోనోక్రోటోఫాస్",
+        "ਮੋਨੋਕਰੋਟੋਫਾਸ",
+        "ಮೋನೋಕ್ರೋಟೋಫಾಸ್",
+        "ಕೆಂಪು ಔಷಧಿ"
+      ],
       "toxicity_class": "Ib - Highly Hazardous",
       "label_color": "Red",
       "category": "Insecticide",
@@ -11,7 +24,12 @@
       "dilution_per_litre_max": 1.33,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "15–20 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 48,
       "phi_days": 21,
       "first_aid": {
@@ -24,12 +42,31 @@
       "emergency_number": "108",
       "banned": false,
       "restricted_note": "Restricted in India — prohibited for use on vegetables.",
-      "common_crops": ["Cotton", "Rice", "Sugarcane"]
+      "common_crops": [
+        "Cotton",
+        "Rice",
+        "Sugarcane"
+      ]
     },
     {
       "id": 2,
       "name": "Chlorpyrifos",
-      "aliases": ["peeli dawai", "dursban", "lorsban", "tricel", "radar", "chlorpyriphos", "क्लोरपायरीफॉस", "क्लोरपायरीफोस", "पीली दवाई", "క్లోర్‌పైరిఫాస్", "ਕਲੋਰਪਾਇਰੀਫਾਸ"],
+      "aliases": [
+        "peeli dawai",
+        "dursban",
+        "lorsban",
+        "tricel",
+        "radar",
+        "chlorpyriphos",
+        "क्लोरपायरीफॉस",
+        "क्लोरपायरीफोस",
+        "पीली दवाई",
+        "క్లోర్‌పైరిఫాస్",
+        "ਕਲੋਰਪਾਇਰੀਫਾਸ",
+        "ಕ್ಲೋರ್‌ಪೈರಿಫಾಸ್",
+        "ಕ್ಲೋರ್ಪೈರಿಫಾಸ್",
+        "ಹಳದಿ ಔಷಧಿ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -37,7 +74,12 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–38 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -49,12 +91,30 @@
       "antidote": "Atropine Sulphate + Pralidoxime (2-PAM)",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Paddy", "Groundnut", "Chilli"]
+      "common_crops": [
+        "Cotton",
+        "Paddy",
+        "Groundnut",
+        "Chilli"
+      ]
     },
     {
       "id": 3,
       "name": "Imidacloprid",
-      "aliases": ["confidor", "neeli dawai", "imida", "media", "tatamida", "इमिडाक्लोप्रिड", "कॉन्फिडोर", "नीली दवाई", "ఇమిడాక్లోప్రిడ్", "ਇਮੀਡਾਕਲੋਪ੍ਰਿਡ"],
+      "aliases": [
+        "confidor",
+        "neeli dawai",
+        "imida",
+        "media",
+        "tatamida",
+        "इमिडाक्लोप्रिड",
+        "कॉन्फिडोर",
+        "नीली दवाई",
+        "ఇమిడాక్లోప్రిడ్",
+        "ਇਮੀਡਾਕਲੋਪ੍ਰਿਡ",
+        "ಇಮಿಡಾಕ್ಲೋಪ್ರಿಡ್",
+        "ನೀಲಿ ಔಷಧಿ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -62,7 +122,11 @@
       "dilution_per_litre_max": 0.7,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "8–10 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 21,
       "first_aid": {
@@ -74,12 +138,29 @@
       "antidote": "No specific antidote — treat symptomatically",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Rice", "Okra", "Mango"]
+      "common_crops": [
+        "Cotton",
+        "Rice",
+        "Okra",
+        "Mango"
+      ]
     },
     {
       "id": 4,
       "name": "Cypermethrin",
-      "aliases": ["cyper", "super killer", "ripcord", "cymbush", "ustad", "साइपरमेथ्रिन", "उस्ताद", "సైపర్‌మెథ్రిన్", "ਸਾਈਪਰਮੇਥਰਿਨ"],
+      "aliases": [
+        "cyper",
+        "super killer",
+        "ripcord",
+        "cymbush",
+        "ustad",
+        "साइपरमेथ्रिन",
+        "उस्ताद",
+        "సైపర్‌మెథ్రిన్",
+        "ਸਾਈਪਰਮੇਥਰਿਨ",
+        "ಸೈಪರ್‌ಮೆಥ್ರಿನ್",
+        "ಸೈಪರ್ಮೆಥ್ರಿನ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -87,7 +168,12 @@
       "dilution_per_litre_max": 1.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "15–22 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -99,12 +185,29 @@
       "antidote": "No specific antidote — symptomatic treatment",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Brinjal", "Okra", "Cabbage"]
+      "common_crops": [
+        "Cotton",
+        "Brinjal",
+        "Okra",
+        "Cabbage"
+      ]
     },
     {
       "id": 5,
       "name": "Mancozeb",
-      "aliases": ["dithane", "manco", "indofil", "m45", "उजला पाउडर", "मैनकोज़ेब", "डायथेन", "మాంకోజెబ్", "ਮੈਨਕੋਜ਼ੇਬ"],
+      "aliases": [
+        "dithane",
+        "manco",
+        "indofil",
+        "m45",
+        "उजला पाउडर",
+        "मैनकोज़ेब",
+        "डायथेन",
+        "మాంకోజెబ్",
+        "ਮੈਨਕੋਜ਼ੇਬ",
+        "ಮ್ಯಾಂಕೋಜೆಬ್",
+        "ಮ್ಯಾಂಕೋಝೆಬ್"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Fungicide",
@@ -112,7 +215,11 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "30–38 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 7,
       "first_aid": {
@@ -124,12 +231,27 @@
       "antidote": "No specific antidote — symptomatic treatment",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Potato", "Tomato", "Grapes", "Wheat"]
+      "common_crops": [
+        "Potato",
+        "Tomato",
+        "Grapes",
+        "Wheat"
+      ]
     },
     {
       "id": 6,
       "name": "Carbendazim",
-      "aliases": ["bavistin", "carben", "dhanustin", "बेविस्टिन", "कार्बेन्डाजिम", "కార్బెండజిమ్", "ਕਾਰਬੈਂਡਾਜ਼ਿਮ"],
+      "aliases": [
+        "bavistin",
+        "carben",
+        "dhanustin",
+        "बेविस्टिन",
+        "कार्बेन्डाजिम",
+        "కార్బెండజిమ్",
+        "ਕਾਰਬੈਂਡਾਜ਼ਿਮ",
+        "ಕಾರ್ಬೆಂಡಾಜಿಮ್",
+        "ಕಾರ್ಬೆಂಡಜಿಮ್"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Fungicide",
@@ -137,7 +259,11 @@
       "dilution_per_litre_max": 1.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "15–22 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -149,12 +275,29 @@
       "antidote": "No specific antidote — symptomatic treatment",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Paddy", "Wheat", "Mango", "Chilli"]
+      "common_crops": [
+        "Paddy",
+        "Wheat",
+        "Mango",
+        "Chilli"
+      ]
     },
     {
       "id": 7,
       "name": "Glyphosate",
-      "aliases": ["roundup", "gly", "glycel", "kharpatwar dawai", "घास मारने की दवाई", "ग्लाइफोसेट", "राउंडअप", "గ్లైఫోసేట్", "ਗਲਾਈਫੋਸੇਟ"],
+      "aliases": [
+        "roundup",
+        "gly",
+        "glycel",
+        "kharpatwar dawai",
+        "घास मारने की दवाई",
+        "ग्लाइफोसेट",
+        "राउंडअप",
+        "గ్లైఫోసేట్",
+        "ਗਲਾਈਫੋਸੇਟ",
+        "ಗ್ಲೈಫೋಸೇಟ್",
+        "ಕಳೆ ನಾಶಕ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Herbicide",
@@ -162,7 +305,11 @@
       "dilution_per_litre_max": 10.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "120–150 ml",
-      "ppe_required": ["gloves", "boots", "mask"],
+      "ppe_required": [
+        "gloves",
+        "boots",
+        "mask"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -175,12 +322,27 @@
       "emergency_number": "108",
       "banned": false,
       "restricted_note": "Restricted in India — use only through Pest Control Operators.",
-      "common_crops": ["Tea", "Non-crop bunds", "Orchards"]
+      "common_crops": [
+        "Tea",
+        "Non-crop bunds",
+        "Orchards"
+      ]
     },
     {
       "id": 8,
       "name": "2,4-D",
-      "aliases": ["2 4 d", "weedicide", "weedmar", "kharpatwar maarne wali", "टू फोर डी", "वीडमार", "2 4 డి", "2 4 ਡੀ"],
+      "aliases": [
+        "2 4 d",
+        "weedicide",
+        "weedmar",
+        "kharpatwar maarne wali",
+        "टू फोर डी",
+        "वीडमार",
+        "2 4 డి",
+        "2 4 ਡੀ",
+        "2,4-ಡಿ",
+        "ಟು ಫೋರ್ ಡಿ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Herbicide",
@@ -188,7 +350,12 @@
       "dilution_per_litre_max": 3.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–45 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 30,
       "first_aid": {
@@ -200,12 +367,27 @@
       "antidote": "No specific antidote — forced alkaline diuresis in hospital",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Wheat", "Maize", "Sugarcane", "Rice"]
+      "common_crops": [
+        "Wheat",
+        "Maize",
+        "Sugarcane",
+        "Rice"
+      ]
     },
     {
       "id": 9,
       "name": "Acephate",
-      "aliases": ["asataf", "acephate powder", "starthene", "एसिफेट", "आसाटाफ", "అసిఫేట్", "ਐਸੀਫੇਟ"],
+      "aliases": [
+        "asataf",
+        "acephate powder",
+        "starthene",
+        "एसिफेट",
+        "आसाटाफ",
+        "అసిఫేట్",
+        "ਐਸੀਫੇਟ",
+        "ಅಸಿಫೇಟ್",
+        "ಎಸಿಫೇಟ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -213,7 +395,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "22–30 g",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 15,
       "first_aid": {
@@ -225,12 +412,25 @@
       "antidote": "Atropine Sulphate Injection",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Safflower", "Chilli"]
+      "common_crops": [
+        "Cotton",
+        "Safflower",
+        "Chilli"
+      ]
     },
     {
       "id": 10,
       "name": "Profenofos",
-      "aliases": ["curacron", "profeno", "celcron", "प्रोफेनोफॉस", "क्यूराक्रोन", "ప్రొఫెనోఫాస్", "ਪ੍ਰੋਫੇਨੋਫਾਸ"],
+      "aliases": [
+        "curacron",
+        "profeno",
+        "celcron",
+        "प्रोफेनोफॉस",
+        "क्यूराक्रोन",
+        "ప్రొఫెనోఫాస్",
+        "ਪ੍ਰੋਫੇਨੋਫਾਸ",
+        "ಪ್ರೊಫೆನೋಫಾಸ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -238,7 +438,12 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–38 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 15,
       "first_aid": {
@@ -250,12 +455,25 @@
       "antidote": "Atropine Sulphate + Pralidoxime",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Soybean", "Chilli"]
+      "common_crops": [
+        "Cotton",
+        "Soybean",
+        "Chilli"
+      ]
     },
     {
       "id": 11,
       "name": "Thiamethoxam",
-      "aliases": ["actara", "thia", "cruiser", "थियामेथोक्साम", "एक्टारा", "థయామెథాక్సామ్", "ਥਿਆਮੇਥੌਕਸਾਮ"],
+      "aliases": [
+        "actara",
+        "thia",
+        "cruiser",
+        "थियामेथोक्साम",
+        "एक्टारा",
+        "థయామెథాక్సామ్",
+        "ਥਿਆਮੇਥੌਕਸਾਮ",
+        "ಥಯಾಮೆಥೋಕ್ಸಾಮ್"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -263,7 +481,11 @@
       "dilution_per_litre_max": 0.6,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "6–9 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -275,12 +497,26 @@
       "antidote": "No specific antidote — symptomatic treatment",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Cotton", "Okra", "Mango"]
+      "common_crops": [
+        "Rice",
+        "Cotton",
+        "Okra",
+        "Mango"
+      ]
     },
     {
       "id": 12,
       "name": "Fipronil",
-      "aliases": ["regent", "fipro", "jump", "फिप्रोनिल", "रीजेंट", "ఫిప్రోనిల్", "ਫਿਪਰੋਨਿਲ"],
+      "aliases": [
+        "regent",
+        "fipro",
+        "jump",
+        "फिप्रोनिल",
+        "रीजेंट",
+        "ఫిప్రోనిల్",
+        "ਫਿਪਰੋਨਿਲ",
+        "ಫಿಪ್ರೋನಿಲ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -288,7 +524,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "22–30 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 21,
       "first_aid": {
@@ -300,12 +541,26 @@
       "antidote": "No specific antidote — manage seizures symptomatically",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Paddy", "Sugarcane", "Chilli", "Cabbage"]
+      "common_crops": [
+        "Paddy",
+        "Sugarcane",
+        "Chilli",
+        "Cabbage"
+      ]
     },
     {
       "id": 13,
       "name": "Lambda-cyhalothrin",
-      "aliases": ["karate", "lambda", "matador", "लैम्ब्डा साइहेलोथ्रिन", "कराटे", "లాంబ్డా సైహలోథ్రిన్", "ਲੈਂਬਡਾ ਸਾਈਹੈਲੋਥ੍ਰਿਨ"],
+      "aliases": [
+        "karate",
+        "lambda",
+        "matador",
+        "लैम्ब्डा साइहेलोथ्रिन",
+        "कराटे",
+        "లాంబ్డా సైహలోథ్రిన్",
+        "ਲੈਂਬਡਾ ਸਾਈਹੈਲੋਥ੍ਰਿਨ",
+        "ಲ್ಯಾಂಬ್ಡಾ ಸೈಹಲೋಥ್ರಿನ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -313,7 +568,12 @@
       "dilution_per_litre_max": 1.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "8–15 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 7,
       "first_aid": {
@@ -325,12 +585,26 @@
       "antidote": "No specific antidote — symptomatic treatment",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Rice", "Brinjal", "Tomato"]
+      "common_crops": [
+        "Cotton",
+        "Rice",
+        "Brinjal",
+        "Tomato"
+      ]
     },
     {
       "id": 14,
       "name": "Atrazine",
-      "aliases": ["gesaprim", "atrazin", "atrataf", "एट्राज़ीन", "एट्राटाफ", "అట్రాజైన్", "ਐਟਰਾਜ਼ੀਨ"],
+      "aliases": [
+        "gesaprim",
+        "atrazin",
+        "atrataf",
+        "एट्राज़ीन",
+        "एट्राटाफ",
+        "అట్రాజైన్",
+        "ਐਟਰਾਜ਼ੀਨ",
+        "ಅಟ್ರಾಜಿನ್"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Herbicide",
@@ -338,7 +612,11 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "30–38 g",
-      "ppe_required": ["gloves", "mask", "boots"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots"
+      ],
       "reentry_hours": 12,
       "phi_days": 30,
       "first_aid": {
@@ -350,12 +628,26 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Maize", "Sugarcane"]
+      "common_crops": [
+        "Maize",
+        "Sugarcane"
+      ]
     },
     {
       "id": 15,
       "name": "Phorate",
-      "aliases": ["lal granule", "thimet", "forate", "फोरेट", "थिमेट", "लाल दाने", "ఫోరేట్", "ਫੋਰੇਟ"],
+      "aliases": [
+        "lal granule",
+        "thimet",
+        "forate",
+        "फोरेट",
+        "थिमेट",
+        "लाल दाने",
+        "ఫోరేట్",
+        "ਫੋਰੇਟ",
+        "ಫೋರೇಟ್",
+        "ಗುಳಿಗೆ ಔಷಧಿ"
+      ],
       "toxicity_class": "Ia - Extremely Hazardous",
       "label_color": "Red",
       "category": "Insecticide",
@@ -363,7 +655,13 @@
       "dilution_per_litre_max": 0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "Granules (do not spray)",
-      "ppe_required": ["gloves", "mask", "boots", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 72,
       "phi_days": 45,
       "first_aid": {
@@ -376,12 +674,25 @@
       "emergency_number": "108",
       "banned": true,
       "restricted_note": "Banned in India — do not purchase or apply. Return unused stock safely.",
-      "common_crops": ["Paddy", "Sugarcane", "Cotton"]
+      "common_crops": [
+        "Paddy",
+        "Sugarcane",
+        "Cotton"
+      ]
     },
     {
       "id": 16,
       "name": "Methyl Parathion",
-      "aliases": ["metacid", "folidol", "parathion", "मेथिल पैराथियान", "मेटासिड", "మిథైల్ పారాథియాన్", "ਮਿਥਾਈਲ ਪੈਰਾਥੀਓਨ"],
+      "aliases": [
+        "metacid",
+        "folidol",
+        "parathion",
+        "मेथिल पैराथियान",
+        "मेटासिड",
+        "మిథైల్ పారాథియాన్",
+        "ਮਿਥਾਈਲ ਪੈਰਾਥੀਓਨ",
+        "ಮಿಥೈಲ್ ಪ್ಯಾರಾಥಿಯಾನ್"
+      ],
       "toxicity_class": "Ia - Extremely Hazardous",
       "label_color": "Red",
       "category": "Insecticide",
@@ -389,7 +700,13 @@
       "dilution_per_litre_max": 1.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "BANNED — Do not use",
-      "ppe_required": ["gloves", "mask", "boots", "goggles", "apron"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "goggles",
+        "apron"
+      ],
       "reentry_hours": 72,
       "phi_days": 30,
       "first_aid": {
@@ -402,12 +719,23 @@
       "emergency_number": "108",
       "banned": true,
       "restricted_note": "Banned in India due to extreme human toxicity.",
-      "common_crops": ["Legacy stock — Do not spray"]
+      "common_crops": [
+        "Legacy stock — Do not spray"
+      ]
     },
     {
       "id": 17,
       "name": "Endosulfan",
-      "aliases": ["thiodan", "endocel", "endosulphan", "एंडोसल्फान", "थियोडान", "ఎండోసల్ఫాన్", "ਐਂਡੋਸਲਫਾਨ"],
+      "aliases": [
+        "thiodan",
+        "endocel",
+        "endosulphan",
+        "एंडोसल्फान",
+        "थियोडान",
+        "ఎండోసల్ఫాన్",
+        "ਐਂਡੋਸਲਫਾਨ",
+        "ಎಂಡೋಸಲ್ಫಾನ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Red",
       "category": "Insecticide",
@@ -415,7 +743,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "BANNED — Do not use",
-      "ppe_required": ["gloves", "mask", "boots", "apron"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "apron"
+      ],
       "reentry_hours": 72,
       "phi_days": 30,
       "first_aid": {
@@ -428,12 +761,23 @@
       "emergency_number": "108",
       "banned": true,
       "restricted_note": "Banned across India by Supreme Court order.",
-      "common_crops": ["Legacy stock — Do not spray"]
+      "common_crops": [
+        "Legacy stock — Do not spray"
+      ]
     },
     {
       "id": 18,
       "name": "Triazophos",
-      "aliases": ["hostathion", "triazo", "sutathion", "ट्रायाज़ोफॉस", "होस्टाथियोन", "ట్రయాజోఫాస్", "ਟ੍ਰਾਈਜ਼ੋਫਾਸ"],
+      "aliases": [
+        "hostathion",
+        "triazo",
+        "sutathion",
+        "ट्रायाज़ोफॉस",
+        "होस्टाथियोन",
+        "ట్రయాజోఫాస్",
+        "ਟ੍ਰਾਈਜ਼ੋਫਾਸ",
+        "ಟ್ರೈಯಾಜೋಫಾಸ್"
+      ],
       "toxicity_class": "Ib - Highly Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -441,7 +785,12 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–38 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 48,
       "phi_days": 21,
       "first_aid": {
@@ -453,12 +802,25 @@
       "antidote": "Atropine Sulphate Injection",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Rice", "Soybean"]
+      "common_crops": [
+        "Cotton",
+        "Rice",
+        "Soybean"
+      ]
     },
     {
       "id": 19,
       "name": "Quinalphos",
-      "aliases": ["ekalux", "quinal", "flash", "क्विनलफॉस", "एकालक्स", "క్వినాల్ఫాస్", "ਕੁਇਨਾਲਫਾਸ"],
+      "aliases": [
+        "ekalux",
+        "quinal",
+        "flash",
+        "क्विनलफॉस",
+        "एकालक्स",
+        "క్వినాల్ఫాస్",
+        "ਕੁਇਨਾਲਫਾਸ",
+        "ಕ್ವಿನಾಲ್ಫಾಸ್"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -466,7 +828,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -478,12 +845,27 @@
       "antidote": "Atropine Sulphate + Pralidoxime",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Cotton", "Groundnut", "Tea"]
+      "common_crops": [
+        "Rice",
+        "Cotton",
+        "Groundnut",
+        "Tea"
+      ]
     },
     {
       "id": 20,
       "name": "Dichlorvos",
-      "aliases": ["nuvan", "ddvp", "doom", "डाइक्लोरवोस", "नुवान", "డైక్లోర్వోస్", "ਡਾਈਕਲੋਰਵੋਸ"],
+      "aliases": [
+        "nuvan",
+        "ddvp",
+        "doom",
+        "डाइक्लोरवोस",
+        "नुवान",
+        "డైక్లోర్వోస్",
+        "ਡਾਈਕਲੋਰਵੋਸ",
+        "ಡೈಕ್ಲೋರ್ವಾಸ್",
+        "ನುವಾನ್"
+      ],
       "toxicity_class": "Ib - Highly Hazardous",
       "label_color": "Red",
       "category": "Insecticide",
@@ -491,7 +873,12 @@
       "dilution_per_litre_max": 1.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "BANNED — Do not use",
-      "ppe_required": ["gloves", "mask", "boots", "goggles"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "goggles"
+      ],
       "reentry_hours": 48,
       "phi_days": 15,
       "first_aid": {
@@ -504,12 +891,22 @@
       "emergency_number": "108",
       "banned": true,
       "restricted_note": "Banned in India (phased out by Ministry of Agriculture).",
-      "common_crops": ["Legacy stock — Do not spray"]
+      "common_crops": [
+        "Legacy stock — Do not spray"
+      ]
     },
     {
       "id": 21,
       "name": "Chlorantraniliprole",
-      "aliases": ["coragen", "ferterra", "ryaxypyr", "कोराजेन", "क्लोरेंट्रानिलिप्रोल", "కోరాజెన్", "ਕੋਰਾਜੇਨ"],
+      "aliases": [
+        "coragen",
+        "ferterra",
+        "ryaxypyr",
+        "कोराजेन",
+        "क्लोरेंट्रानिलिप्रोल",
+        "కోరాజెన్",
+        "ਕੋਰਾਜੇਨ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Insecticide",
@@ -517,7 +914,11 @@
       "dilution_per_litre_max": 0.4,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "4.5–6 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 10,
       "first_aid": {
@@ -529,12 +930,25 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Sugarcane", "Tomato", "Cotton"]
+      "common_crops": [
+        "Rice",
+        "Sugarcane",
+        "Tomato",
+        "Cotton"
+      ]
     },
     {
       "id": 22,
       "name": "Emamectin Benzoate",
-      "aliases": ["proclaim", "emamectin", "missile", "प्रोक्लेम", "इमामेक्टिन", "ఇమామెక్టిన్", "ਇਮਾਮੈਕਟਿਨ"],
+      "aliases": [
+        "proclaim",
+        "emamectin",
+        "missile",
+        "प्रोक्लेम",
+        "इमामेक्टिन",
+        "ఇమామెక్టిన్",
+        "ਇਮਾਮੈਕਟਿਨ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -542,7 +956,12 @@
       "dilution_per_litre_max": 0.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "6–7.5 g",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 7,
       "first_aid": {
@@ -554,12 +973,25 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Chilli", "Okra", "Cabbage"]
+      "common_crops": [
+        "Cotton",
+        "Chilli",
+        "Okra",
+        "Cabbage"
+      ]
     },
     {
       "id": 23,
       "name": "Acetamiprid",
-      "aliases": ["pride", "manik", "rekord", "एसिटामिप्रिड", "प्राइड", "అసిటామిప్రిడ్", "ਐਸੀਟਾਮਿਪ੍ਰਿਡ"],
+      "aliases": [
+        "pride",
+        "manik",
+        "rekord",
+        "एसिटामिप्रिड",
+        "प्राइड",
+        "అసిటామిప్రిడ్",
+        "ਐਸੀਟਾਮਿਪ੍ਰਿਡ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -567,7 +999,11 @@
       "dilution_per_litre_max": 0.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "6–7.5 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -579,12 +1015,25 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Cabbage", "Okra", "Chilli"]
+      "common_crops": [
+        "Cotton",
+        "Cabbage",
+        "Okra",
+        "Chilli"
+      ]
     },
     {
       "id": 24,
       "name": "Dimethoate",
-      "aliases": ["rogor", "tafgor", "dimethoate 30", "डाइमेथोएट", "रोगोर", "డైమెథోయేట్", "ਡਾਈਮੇਥੋਏਟ"],
+      "aliases": [
+        "rogor",
+        "tafgor",
+        "dimethoate 30",
+        "डाइमेथोएट",
+        "रोगोर",
+        "డైమెథోయేట్",
+        "ਡਾਈਮੇਥੋਏਟ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -592,7 +1041,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "22–30 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -604,12 +1058,23 @@
       "antidote": "Atropine Sulphate Injection",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Mustard", "Cotton", "Mango", "Cabbage"]
+      "common_crops": [
+        "Mustard",
+        "Cotton",
+        "Mango",
+        "Cabbage"
+      ]
     },
     {
       "id": 25,
       "name": "Malathion",
-      "aliases": ["cythion", "malathion 50", "मैलाथियान", "ਮੈਲਾਥੀਓਨ", "మాలాథియాన్"],
+      "aliases": [
+        "cythion",
+        "malathion 50",
+        "मैलाथियान",
+        "ਮੈਲਾਥੀਓਨ",
+        "మాలాథియాన్"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -617,7 +1082,11 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–38 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 7,
       "first_aid": {
@@ -629,12 +1098,23 @@
       "antidote": "Atropine Sulphate Injection",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Paddy", "Vegetables", "Pulses"]
+      "common_crops": [
+        "Paddy",
+        "Vegetables",
+        "Pulses"
+      ]
     },
     {
       "id": 26,
       "name": "Spinosad",
-      "aliases": ["tracer", "spintor", "स्पिनोसैड", "ट्रेसर", "స్పినోసాడ్", "ਸਪਿਨੋਸੈਡ"],
+      "aliases": [
+        "tracer",
+        "spintor",
+        "स्पिनोसैड",
+        "ट्रेसर",
+        "స్పినోసాడ్",
+        "ਸਪਿਨੋਸੈਡ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Green",
       "category": "Insecticide",
@@ -642,7 +1122,11 @@
       "dilution_per_litre_max": 0.4,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "4.5–6 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 3,
       "first_aid": {
@@ -654,12 +1138,24 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Chilli", "Red gram", "Cabbage"]
+      "common_crops": [
+        "Cotton",
+        "Chilli",
+        "Red gram",
+        "Cabbage"
+      ]
     },
     {
       "id": 27,
       "name": "Flubendiamide",
-      "aliases": ["fame", "takumi", "फ्लुबेंडियामाइड", "फेम", "ఫ్లూబెండియామైడ్", "ਫਲੂਬੈਂਡੀਆਮਾਈਡ"],
+      "aliases": [
+        "fame",
+        "takumi",
+        "फ्लुबेंडियामाइड",
+        "फेम",
+        "ఫ్లూబెండియామైడ్",
+        "ਫਲੂਬੈਂਡੀਆਮਾਈਡ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -667,7 +1163,11 @@
       "dilution_per_litre_max": 0.3,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "3–4.5 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 10,
       "first_aid": {
@@ -679,12 +1179,24 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Cotton", "Pigeonpea", "Tomato"]
+      "common_crops": [
+        "Rice",
+        "Cotton",
+        "Pigeonpea",
+        "Tomato"
+      ]
     },
     {
       "id": 28,
       "name": "Indoxacarb",
-      "aliases": ["avaunt", "daksha", "इन्डोक्साकार्ब", "अवांट", "ఇండోక్సాకార్బ్", "ਇੰਡੋਕਸਾਕਾਰਬ"],
+      "aliases": [
+        "avaunt",
+        "daksha",
+        "इन्डोक्साकार्ब",
+        "अवांट",
+        "ఇండోక్సాకార్బ్",
+        "ਇੰਡੋਕਸਾਕਾਰਬ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -692,7 +1204,12 @@
       "dilution_per_litre_max": 1.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "10–15 ml",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 7,
       "first_aid": {
@@ -704,12 +1221,24 @@
       "antidote": "Methylene Blue (for methemoglobinemia — doctor only)",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Cabbage", "Pigeonpea", "Chilli"]
+      "common_crops": [
+        "Cotton",
+        "Cabbage",
+        "Pigeonpea",
+        "Chilli"
+      ]
     },
     {
       "id": 29,
       "name": "Buprofezin",
-      "aliases": ["applaud", "bupro", "ब्यूप्रोफेज़िन", "अप्लॉड", "బుప్రోఫెజిన్", "ਬੁਪ੍ਰੋਫੇਜ਼ਿਨ"],
+      "aliases": [
+        "applaud",
+        "bupro",
+        "ब्यूप्रोफेज़िन",
+        "अप्लॉड",
+        "బుప్రోఫెజిన్",
+        "ਬੁਪ੍ਰੋਫੇਜ਼ਿਨ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -717,7 +1246,11 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "22–30 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 20,
       "first_aid": {
@@ -729,12 +1262,24 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Cotton", "Mango", "Grapes"]
+      "common_crops": [
+        "Rice",
+        "Cotton",
+        "Mango",
+        "Grapes"
+      ]
     },
     {
       "id": 30,
       "name": "Diafenthiuron",
-      "aliases": ["polo", "pegasus", "डायफेनथियूरॉन", "पोलो", "డయాఫెంథియురాన్", "ਡਾਇਆਫੈਂਥੀਯੂਰੋਨ"],
+      "aliases": [
+        "polo",
+        "pegasus",
+        "डायफेनथियूरॉन",
+        "पोलो",
+        "డయాఫెంథియురాన్",
+        "ਡਾਇਆਫੈਂਥੀਯੂਰੋਨ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Blue",
       "category": "Insecticide",
@@ -742,7 +1287,12 @@
       "dilution_per_litre_max": 1.2,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "15–18 g",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -754,12 +1304,24 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Cabbage", "Chilli", "Brinjal"]
+      "common_crops": [
+        "Cotton",
+        "Cabbage",
+        "Chilli",
+        "Brinjal"
+      ]
     },
     {
       "id": 31,
       "name": "Deltamethrin",
-      "aliases": ["decis", "delta", "डेल्टामेथ्रिन", "डेसिस", "డెల్టామెథ్రిన్", "ਡੈਲਟਾਮੇਥਰਿਨ"],
+      "aliases": [
+        "decis",
+        "delta",
+        "डेल्टामेथ्रिन",
+        "डेसिस",
+        "డెల్టామెథ్రిన్",
+        "ਡੈਲਟਾਮੇਥਰਿਨ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -767,7 +1329,12 @@
       "dilution_per_litre_max": 1.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "8–15 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 7,
       "first_aid": {
@@ -779,12 +1346,25 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Cotton", "Tea", "Chilli", "Brinjal"]
+      "common_crops": [
+        "Cotton",
+        "Tea",
+        "Chilli",
+        "Brinjal"
+      ]
     },
     {
       "id": 32,
       "name": "Cartap Hydrochloride",
-      "aliases": ["padan", "caldan", "cartap", "कार्टाप", "पदान", "కార్టాప్", "ਕਾਰਟਾਪ"],
+      "aliases": [
+        "padan",
+        "caldan",
+        "cartap",
+        "कार्टाप",
+        "पदान",
+        "కార్టాప్",
+        "ਕਾਰਟਾਪ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Insecticide",
@@ -792,7 +1372,12 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "22–30 g",
-      "ppe_required": ["gloves", "mask", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 21,
       "first_aid": {
@@ -804,12 +1389,21 @@
       "antidote": "L-Cysteine or British Anti-Lewisite (BAL) — doctor only",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Paddy", "Cabbage"]
+      "common_crops": [
+        "Paddy",
+        "Cabbage"
+      ]
     },
     {
       "id": 33,
       "name": "Abamectin",
-      "aliases": ["vertimec", "abacin", "अबामेक्टिन", "వర్టిమెక్", "ਅਬਾਮੈਕਟਿਨ"],
+      "aliases": [
+        "vertimec",
+        "abacin",
+        "अबामेक्टिन",
+        "వర్టిమెక్",
+        "ਅਬਾਮੈਕਟਿਨ"
+      ],
       "toxicity_class": "Ib - Highly Hazardous",
       "label_color": "Red",
       "category": "Acaricide",
@@ -817,7 +1411,13 @@
       "dilution_per_litre_max": 0.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "6–7.5 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "boots", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "boots",
+        "full_sleeves"
+      ],
       "reentry_hours": 48,
       "phi_days": 7,
       "first_aid": {
@@ -829,12 +1429,23 @@
       "antidote": "No specific antidote — supportive hospital care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rose", "Grapes", "Chilli", "Apple"]
+      "common_crops": [
+        "Rose",
+        "Grapes",
+        "Chilli",
+        "Apple"
+      ]
     },
     {
       "id": 34,
       "name": "Propargite",
-      "aliases": ["omite", "प्रोपरगाइट", "ओमाइट", "ప్రోపర్గైట్", "ਪ੍ਰੋਪਰਗਾਈਟ"],
+      "aliases": [
+        "omite",
+        "प्रोपरगाइट",
+        "ओमाइट",
+        "ప్రోపర్గైట్",
+        "ਪ੍ਰੋਪਰਗਾਈਟ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Yellow",
       "category": "Acaricide",
@@ -842,7 +1453,12 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30–38 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -854,12 +1470,25 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Tea", "Chilli", "Apple", "Brinjal"]
+      "common_crops": [
+        "Tea",
+        "Chilli",
+        "Apple",
+        "Brinjal"
+      ]
     },
     {
       "id": 35,
       "name": "Azoxystrobin",
-      "aliases": ["amistartop", "amistar", "azoxy", "एज़ोक्सीस्ट्रोबिन", "एमिस्टार", "అజోక్సిస్ట్రోబిన్", "ਅਜ਼ੋਕਸੀਸਟ੍ਰੋਬਿਨ"],
+      "aliases": [
+        "amistartop",
+        "amistar",
+        "azoxy",
+        "एज़ोक्सीस्ट्रोबिन",
+        "एमिस्टार",
+        "అజోక్సిస్ట్రోబిన్",
+        "ਅਜ਼ੋਕਸੀਸਟ੍ਰੋਬਿਨ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Fungicide",
@@ -867,7 +1496,11 @@
       "dilution_per_litre_max": 1.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "15 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 7,
       "first_aid": {
@@ -879,12 +1512,24 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Grapes", "Chilli", "Tomato", "Potato"]
+      "common_crops": [
+        "Grapes",
+        "Chilli",
+        "Tomato",
+        "Potato"
+      ]
     },
     {
       "id": 36,
       "name": "Tebuconazole",
-      "aliases": ["folicur", "tebu", "टेबुकोनाज़ोल", "फोलिक्योर", "టెబుకొనజోల్", "ਟੇਬੂਕੋਨਾਜ਼ੋਲ"],
+      "aliases": [
+        "folicur",
+        "tebu",
+        "टेबुकोनाज़ोल",
+        "फोलिक्योर",
+        "టెబుకొనజోల్",
+        "ਟੇਬੂਕੋਨਾਜ਼ੋਲ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Fungicide",
@@ -892,7 +1537,11 @@
       "dilution_per_litre_max": 1.5,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "15–22 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 14,
       "first_aid": {
@@ -904,12 +1553,24 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Groundnut", "Chilli", "Rice", "Wheat"]
+      "common_crops": [
+        "Groundnut",
+        "Chilli",
+        "Rice",
+        "Wheat"
+      ]
     },
     {
       "id": 37,
       "name": "Propiconazole",
-      "aliases": ["tilt", "propico", "प्रोपिकोनाज़ोल", "टिल्ट", "ప్రొపికొనజోల్", "ਪ੍ਰੋਪੀਕੋਨਾਜ਼ੋਲ"],
+      "aliases": [
+        "tilt",
+        "propico",
+        "प्रोपिकोनाज़ोल",
+        "टिल्ट",
+        "ప్రొపికొనజోల్",
+        "ਪ੍ਰੋਪੀਕੋਨਾਜ਼ੋਲ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Fungicide",
@@ -917,7 +1578,12 @@
       "dilution_per_litre_max": 1.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "15 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 15,
       "first_aid": {
@@ -929,12 +1595,24 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Wheat", "Rice", "Groundnut", "Soybean"]
+      "common_crops": [
+        "Wheat",
+        "Rice",
+        "Groundnut",
+        "Soybean"
+      ]
     },
     {
       "id": 38,
       "name": "Hexaconazole",
-      "aliases": ["contaf", "hexa", "हेक्साकोनाज़ोल", "कॉन्टाफ", "హెక్సాకొనజోల్", "ਹੈਕਸਾਕੋਨਾਜ਼ੋਲ"],
+      "aliases": [
+        "contaf",
+        "hexa",
+        "हेक्साकोनाज़ोल",
+        "कॉन्टाफ",
+        "హెక్సాకొనజోల్",
+        "ਹੈਕਸਾਕੋਨਾਜ਼ੋਲ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Fungicide",
@@ -942,7 +1620,11 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "30 ml",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -954,12 +1636,27 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice", "Mango", "Apple", "Groundnut"]
+      "common_crops": [
+        "Rice",
+        "Mango",
+        "Apple",
+        "Groundnut"
+      ]
     },
     {
       "id": 39,
       "name": "Copper Oxychloride",
-      "aliases": ["blitox", "coc", "blue copper", "कॉपर ऑक्सीक्लोराइड", "ब्लाइटॉक्स", "కాపర్ ఆక్సీక్లోరైడ్", "ਕਾਪਰ ਆਕਸੀਕਲੋਰਾਈਡ"],
+      "aliases": [
+        "blitox",
+        "coc",
+        "blue copper",
+        "कॉपर ऑक्सीक्लोराइड",
+        "ब्लाइटॉक्स",
+        "కాపర్ ఆక్సీక్లోరైడ్",
+        "ਕਾਪਰ ਆਕਸੀਕਲੋਰਾਈਡ",
+        "ಕಾಪರ್ ಆಕ್ಸಿಕ್ಲೋರೈಡ್",
+        "ತಾಮ್ರದ ಔಷಧಿ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Fungicide",
@@ -967,7 +1664,12 @@
       "dilution_per_litre_max": 3.0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "38–45 g",
-      "ppe_required": ["gloves", "mask", "goggles", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 7,
       "first_aid": {
@@ -979,12 +1681,28 @@
       "antidote": "D-Penicillamine / EDTA (chelating agent — doctor only)",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Citrus", "Potato", "Tomato", "Grapes"]
+      "common_crops": [
+        "Citrus",
+        "Potato",
+        "Tomato",
+        "Grapes"
+      ]
     },
     {
       "id": 40,
       "name": "Sulphur",
-      "aliases": ["wettable sulphur", "sulfex", "insulf", "गंधक", "सल्फर", "सल्फेक्स", "సల్ఫర్", "ਸਲਫਰ"],
+      "aliases": [
+        "wettable sulphur",
+        "sulfex",
+        "insulf",
+        "गंधक",
+        "सल्फर",
+        "सल्फेक्स",
+        "సల్ఫర్",
+        "ਸਲਫਰ",
+        "ಸಲ್ಫರ್",
+        "ಗಂಧಕ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Fungicide",
@@ -992,7 +1710,11 @@
       "dilution_per_litre_max": 3.0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "30–45 g",
-      "ppe_required": ["gloves", "mask", "goggles"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles"
+      ],
       "reentry_hours": 12,
       "phi_days": 5,
       "first_aid": {
@@ -1004,12 +1726,25 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Grapes", "Mango", "Chilli", "Peas"]
+      "common_crops": [
+        "Grapes",
+        "Mango",
+        "Chilli",
+        "Peas"
+      ]
     },
     {
       "id": 41,
       "name": "Metalaxyl + Mancozeb",
-      "aliases": ["ridomil gold", "ridomil", "metalaxyl", "रिडोमिल", "मेटालैक्सिल", "రిడోమిల్", "ਰਿਡੋਮਿਲ"],
+      "aliases": [
+        "ridomil gold",
+        "ridomil",
+        "metalaxyl",
+        "रिडोमिल",
+        "मेटालैक्सिल",
+        "రిడోమిల్",
+        "ਰਿਡੋਮਿਲ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Fungicide",
@@ -1017,7 +1752,11 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "30–38 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 14,
       "first_aid": {
@@ -1029,12 +1768,25 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Potato", "Tomato", "Grapes", "Mustard"]
+      "common_crops": [
+        "Potato",
+        "Tomato",
+        "Grapes",
+        "Mustard"
+      ]
     },
     {
       "id": 42,
       "name": "Tricyclazole",
-      "aliases": ["beam", "baan", "tricyclazole 75", "ट्राइसाइक्लाज़ोल", "बीम", "ట్రైసైక్లాజోల్", "ਟ੍ਰਾਈਸਾਈਕਲਾਜ਼ੋਲ"],
+      "aliases": [
+        "beam",
+        "baan",
+        "tricyclazole 75",
+        "ट्राइसाइक्लाज़ोल",
+        "बीम",
+        "ట్రైసైక్లాజోల్",
+        "ਟ੍ਰਾਈਸਾਈਕਲਾਜ਼ੋਲ"
+      ],
       "toxicity_class": "II - Moderately Hazardous",
       "label_color": "Yellow",
       "category": "Fungicide",
@@ -1042,7 +1794,11 @@
       "dilution_per_litre_max": 0.8,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "9–12 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 24,
       "phi_days": 30,
       "first_aid": {
@@ -1054,12 +1810,20 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Rice (Blast control)"]
+      "common_crops": [
+        "Rice (Blast control)"
+      ]
     },
     {
       "id": 43,
       "name": "Propineb",
-      "aliases": ["antracol", "प्रोपिनेब", "एंट्राकोल", "ప్రొపినెబ్", "ਪ੍ਰੋਪੀਨੇਬ"],
+      "aliases": [
+        "antracol",
+        "प्रोपिनेब",
+        "एंट्राकोल",
+        "ప్రొపినెబ్",
+        "ਪ੍ਰੋਪੀਨੇਬ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Fungicide",
@@ -1067,7 +1831,11 @@
       "dilution_per_litre_max": 2.5,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "30–38 g",
-      "ppe_required": ["gloves", "mask", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "full_sleeves"
+      ],
       "reentry_hours": 12,
       "phi_days": 10,
       "first_aid": {
@@ -1079,12 +1847,27 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Apple", "Potato", "Tomato", "Chilli"]
+      "common_crops": [
+        "Apple",
+        "Potato",
+        "Tomato",
+        "Chilli"
+      ]
     },
     {
       "id": 44,
       "name": "Paraquat Dichloride",
-      "aliases": ["gramoxone", "paraquat", "paracot", "पैराक्वाट", "ग्रामोक्सोन", "పారాక్వాట్", "ਪੈਰਾਕੁਆਟ"],
+      "aliases": [
+        "gramoxone",
+        "paraquat",
+        "paracot",
+        "पैराक्वाट",
+        "ग्रामोक्सोन",
+        "పారాక్వాట్",
+        "ਪੈਰਾਕੁਆਟ",
+        "ಪ್ಯಾರಾಕ್ವಾಟ್",
+        "ಸುಡು ಔಷಧಿ"
+      ],
       "toxicity_class": "II - Moderately Hazardous (Lethal if ingested)",
       "label_color": "Yellow",
       "category": "Herbicide",
@@ -1092,7 +1875,13 @@
       "dilution_per_litre_max": 5.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "60–75 ml",
-      "ppe_required": ["gloves", "mask", "goggles", "boots", "apron"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "goggles",
+        "boots",
+        "apron"
+      ],
       "reentry_hours": 48,
       "phi_days": 21,
       "first_aid": {
@@ -1105,12 +1894,23 @@
       "emergency_number": "108",
       "banned": false,
       "restricted_note": "Extremely fatal if swallowed even in small sips. Store locked away from children.",
-      "common_crops": ["Tea", "Orchards", "Non-crop weeds"]
+      "common_crops": [
+        "Tea",
+        "Orchards",
+        "Non-crop weeds"
+      ]
     },
     {
       "id": 45,
       "name": "Pendimethalin",
-      "aliases": ["stomp", "pendi", "पेंडीमेथालिन", "स्टॉम्प", "పెండిమెథాలిన్", "ਪੈਂਡੀਮੇਥਾਲਿਨ"],
+      "aliases": [
+        "stomp",
+        "pendi",
+        "पेंडीमेथालिन",
+        "स्टॉम्प",
+        "పెండిమెథాలిన్",
+        "ਪੈਂਡੀਮੇਥਾਲਿਨ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Herbicide",
@@ -1118,7 +1918,11 @@
       "dilution_per_litre_max": 5.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "45–75 ml",
-      "ppe_required": ["gloves", "mask", "boots"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots"
+      ],
       "reentry_hours": 24,
       "phi_days": 45,
       "first_aid": {
@@ -1130,12 +1934,24 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Wheat", "Soybean", "Cotton", "Onion"]
+      "common_crops": [
+        "Wheat",
+        "Soybean",
+        "Cotton",
+        "Onion"
+      ]
     },
     {
       "id": 46,
       "name": "Pretilachlor",
-      "aliases": ["rifit", "pretila", "प्रेटिलाक्लोर", "रिफिट", "ప్రెటిలాక్లోర్", "ਪ੍ਰੇਟੀਲਾਕਲੋਰ"],
+      "aliases": [
+        "rifit",
+        "pretila",
+        "प्रेटिलाक्लोर",
+        "रिफिट",
+        "ప్రెటిలాక్లోర్",
+        "ਪ੍ਰੇਟੀਲਾਕਲੋਰ"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Herbicide",
@@ -1143,7 +1959,11 @@
       "dilution_per_litre_max": 3.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "38–45 ml",
-      "ppe_required": ["gloves", "boots", "mask"],
+      "ppe_required": [
+        "gloves",
+        "boots",
+        "mask"
+      ],
       "reentry_hours": 12,
       "phi_days": 60,
       "first_aid": {
@@ -1155,12 +1975,21 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Transplanted Rice"]
+      "common_crops": [
+        "Transplanted Rice"
+      ]
     },
     {
       "id": 47,
       "name": "Imazethapyr",
-      "aliases": ["pursuit", "imaze", "इमाज़ेथापायर", "परस्यूट", "ఇమాజెథపైర్", "ਇਮਾਜ਼ੇਥਾਪਾਇਰ"],
+      "aliases": [
+        "pursuit",
+        "imaze",
+        "इमाज़ेथापायर",
+        "परस्यूट",
+        "ఇమాజెథపైర్",
+        "ਇਮਾਜ਼ੇਥਾਪਾਇਰ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Herbicide",
@@ -1168,7 +1997,11 @@
       "dilution_per_litre_max": 2.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "22–30 ml",
-      "ppe_required": ["gloves", "mask", "boots"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots"
+      ],
       "reentry_hours": 12,
       "phi_days": 45,
       "first_aid": {
@@ -1180,12 +2013,23 @@
       "antidote": "No specific antidote — supportive care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Soybean", "Groundnut", "Pulses"]
+      "common_crops": [
+        "Soybean",
+        "Groundnut",
+        "Pulses"
+      ]
     },
     {
       "id": 48,
       "name": "Butachlor",
-      "aliases": ["machete", "teer", "ब्यूटाक्लोर", "मचेटी", "బ్యూటాక్లోర్", "ਬਿਊਟਾਕਲੋਰ"],
+      "aliases": [
+        "machete",
+        "teer",
+        "ब्यूटाक्लोर",
+        "मचेटी",
+        "బ్యూటాక్లోర్",
+        "ਬਿਊਟਾਕਲੋਰ"
+      ],
       "toxicity_class": "III - Slightly Hazardous",
       "label_color": "Blue",
       "category": "Herbicide",
@@ -1193,7 +2037,11 @@
       "dilution_per_litre_max": 4.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "45–60 ml",
-      "ppe_required": ["gloves", "boots", "mask"],
+      "ppe_required": [
+        "gloves",
+        "boots",
+        "mask"
+      ],
       "reentry_hours": 12,
       "phi_days": 60,
       "first_aid": {
@@ -1205,12 +2053,22 @@
       "antidote": "No specific antidote — symptomatic care",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["Paddy"]
+      "common_crops": [
+        "Paddy"
+      ]
     },
     {
       "id": 49,
       "name": "Zinc Phosphide",
-      "aliases": ["ratol", "chuha maar", "zinc", "जिंक फॉस्फाइड", "चूहा मार", "జింక్ ఫాస్ఫైడ్", "ਜ਼ਿੰਕ ਫਾਸਫਾਈਡ"],
+      "aliases": [
+        "ratol",
+        "chuha maar",
+        "zinc",
+        "जिंक फॉस्फाइड",
+        "चूहा मार",
+        "జింక్ ఫాస్ఫైడ్",
+        "ਜ਼ਿੰਕ ਫਾਸਫਾਈਡ"
+      ],
       "toxicity_class": "Ib - Highly Hazardous",
       "label_color": "Red",
       "category": "Rodenticide",
@@ -1218,7 +2076,11 @@
       "dilution_per_litre_max": 0,
       "dilution_unit": "g",
       "dilution_ml_per_15L": "Bait only (do not spray)",
-      "ppe_required": ["gloves", "mask", "boots"],
+      "ppe_required": [
+        "gloves",
+        "mask",
+        "boots"
+      ],
       "reentry_hours": 48,
       "phi_days": 30,
       "first_aid": {
@@ -1231,12 +2093,24 @@
       "emergency_number": "108",
       "banned": false,
       "restricted_note": "Never mix with water or spray. Releases lethal phosphine gas on contact with moisture.",
-      "common_crops": ["Field rodent baiting"]
+      "common_crops": [
+        "Field rodent baiting"
+      ]
     },
     {
       "id": 50,
       "name": "Neem Oil (Azadirachtin)",
-      "aliases": ["neem", "nimbecidine", "neemazal", "नीम तेल", "नीम", "వేప నూనె", "ਨਿੰਮ ਦਾ ਤੇਲ"],
+      "aliases": [
+        "neem",
+        "nimbecidine",
+        "neemazal",
+        "नीम तेल",
+        "नीम",
+        "వేప నూనె",
+        "ਨਿੰਮ ਦਾ ਤੇਲ",
+        "ಬೇವಿನ ಎಣ್ಣೆ",
+        "ನೀಮ್ ಆಯಿಲ್"
+      ],
       "toxicity_class": "U - Unlikely to Present Acute Hazard",
       "label_color": "Green",
       "category": "Insecticide",
@@ -1244,7 +2118,10 @@
       "dilution_per_litre_max": 5.0,
       "dilution_unit": "ml",
       "dilution_ml_per_15L": "45–75 ml",
-      "ppe_required": ["gloves", "full_sleeves"],
+      "ppe_required": [
+        "gloves",
+        "full_sleeves"
+      ],
       "reentry_hours": 4,
       "phi_days": 1,
       "first_aid": {
@@ -1256,7 +2133,12 @@
       "antidote": "No specific antidote — generally low toxicity",
       "emergency_number": "108",
       "banned": false,
-      "common_crops": ["All vegetables", "Cotton", "Rice", "Fruits"]
+      "common_crops": [
+        "All vegetables",
+        "Cotton",
+        "Rice",
+        "Fruits"
+      ]
     }
   ]
 }

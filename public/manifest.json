@@ -1,0 +1,9 @@
+{
+  "name": "SpraySafe — Voice Pesticide Safety Guard",
+  "short_name": "SpraySafe",
+  "description": "Voice-first pesticide safety companion for Indian farmers with offline field engine.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFBF7",
+  "theme_color": "#166534"
+}

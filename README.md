@@ -145,13 +145,18 @@ sequenceDiagram
 - **Hazard classification**: `7 Red` (Extremely Hazardous), `20 Yellow` (Highly Hazardous), `15 Blue` (Moderately Hazardous), `8 Green` (Slightly Hazardous), including **4 India-banned chemicals** that trigger immediate prohibition warnings.
 - Each record includes `dilution_per_litre_min/max`, `dilution_ml_per_15L`, `ppe_required` (`gloves`, `mask`, `boots`, `goggles`, `apron`, `full_sleeves`), `reentry_hours`, `phi_days`, and `antidote`.
 
-### 2. Multi-Script Phonetic Transliteration & Dynamic Tank Calculator
+### 2. Multi-Script Phonetic Transliteration, Tank-Mix Checker & Dynamic Scaling
 - **`src/lib/transliterate.ts`**: Converts **Devanagari**, **Telugu**, **Kannada**, and **Gurmukhi** transcripts into normalized phonetic ASCII so browser STT outputs match chemical names offline with zero API keys.
-- **`src/lib/tank-calculator.ts`**: Extracts spoken tank sizes in English and Indic numerals/units (e.g., `15L`, `30 litre`, `200 లీటర్ల`) and scales dosage dynamically from per-litre min/max rates.
+- **`src/lib/pesticide-matcher.ts`**: Enforces word boundaries on Latin aliases (preventing false positives like `"coconut"` → `"coc"`), selects the longest matching alias (preventing `"Mancozeb"` from shadowing `"Metalaxyl + Mancozeb"`), guards `lastPesticideName` against unrelated unknown queries, and exports `findAllPesticides()` for 2-chemical queries.
+- **`src/lib/tank-calculator.ts`**: Extracts spoken tank sizes in English, Hinglish number words (`tees`, `pachas`, `sau`), and Indic numerals/units (including Kannada `[೦-೯]` + `ಲೀಟರ್`/`ಟ್ಯಾಂಕ್`), while strictly preventing numerical scaling on India-banned or non-spray granule/bait chemicals.
+- **`src/lib/mix-checker.ts`**: Deterministic 2-chemical tank-mix compatibility checker that flags banned chemicals, lethal bait/water hazards (`Zinc Phosphide`, `Phorate`), alkaline hydrolysis (`Copper Oxychloride`/`Sulphur` + organophosphates/pyrethroids), herbicide + crop-protection mixes, and double organophosphate stacking.
 
-### 3. Deterministic Emergency Triage
-- **`src/lib/emergency-detector.ts`** runs **before** AI/local matching on every query.
-- Detecting poisoning or acute exposure terms (e.g., dizziness, vomiting, burning, breathing difficulty, unconsciousness, ingestion) across English, Hinglish, Hindi/Marathi, Telugu, Kannada, and Punjabi immediately opens **`EmergencyScreen`** with first-aid steps, chemical-specific antidote guidance, and a direct **`108` emergency call** action.
+### 3. Deterministic Safety, Offline Field Engine & Voice-First Flow
+- **Zero AI Dosage Hallucination (`src/lib/gemini.ts`)**: Gemini extracts structured NLU fields only (`pesticide_name`, `second_pesticide_name`, `is_followup`, `tank_litres`, `intent`, `is_emergency`, `symptoms`, `requested_language`); all spoken & displayed safety guidance is deterministically rendered from `pesticides.json`.
+- **Browser-Offline PWA (`src/lib/local-query-engine.ts`, `public/manifest.json`, `public/sw.js`)**: Shares the deterministic query pipeline between `/api/process-query` and the browser. If the network is offline or `/api/process-query` times out (`4.5s`), the app runs `runLocalQueryEngine()` directly in the browser and displays `"Offline Field Engine Active · Works Without Internet"`.
+- **Hands-Free Voice Commands & Auto-Script Switch (`src/lib/voice-commands.ts`)**: Automatically switches UI + TTS language when regional Indic scripts are spoken, handles voice commands (`"speak in kannada"`, `"hindi mein bolo"`, `"repeat"`, `"first"`/`"second"`, `"start over"`), and speaks intent-focused responses (`phi`, `safety_gear`, `reentry`, `dosage`).
+- **Direct Bottle QR Deep-Link (`/q/[slug]`)**: Opening `/q/chlorpyrifos` or `/q/endosulfan` lands directly on the verified safety card with a `"Bottle QR Scan"` badge and prominent **"Tap to Hear Guidance"** button.
+- **Deterministic Emergency Triage (`src/lib/emergency-detector.ts`)**: Runs **before** AI/local matching on every query across English, Hinglish, Hindi/Marathi, Telugu, Kannada, and Punjabi, opening **`EmergencyScreen`** with first-aid steps, chemical antidote, and **`108`** call action.
 
 ### 4. Wispr Flow Desktop, Floating UI & Mobile Integration
 - **Universal Catcher Across Hotkeys & Floating UI**: Keeps a persistent, hidden focusable input (`wisprCatcherRef`) active across idle, response, and disambiguation screens alongside a global `paste` listener and `window.focus` / `pointerup` refocusing. Clicking Wispr Flow's floating mic UI directly or using any custom OS hotkey on Windows/macOS works without breaking browser focus.
@@ -243,7 +248,8 @@ spraysafe/
 │   │   │   └── transcribe/route.ts
 │   │   ├── globals.css
 │   │   ├── layout.tsx
-│   │   └── page.tsx
+│   │   ├── page.tsx
+│   │   └── q/[slug]/page.tsx      # Direct Bottle QR deep-link route
 │   ├── components/
 │   │   ├── ApiKeyBanner.tsx       # AI status banner & footer
 │   │   ├── DesktopIntroColumn.tsx # Desktop 3-step onboarding column
@@ -262,15 +268,18 @@ spraysafe/
 │   └── lib/
 │       ├── audio-recorder.ts      # 16 kHz mono PCM WAV recorder with silence detection
 │       ├── emergency-detector.ts  # Multi-script symptom detector
-│       ├── gemini.ts              # Gemini NLU, audio transcription & Vision OCR client
+│       ├── gemini.ts              # Gemini NLU (structured extraction only), audio STT & Vision OCR
 │       ├── i18n.ts                # Full UI strings for en-IN, hi-IN, mr-IN, te-IN, kn-IN, pa-IN
-│       ├── pesticide-matcher.ts   # Exact + phonetic + Levenshtein fuzzy matcher
-│       ├── response-builder.ts    # Multilingual template response generator & intent detector
+│       ├── local-query-engine.ts  # Shared deterministic pipeline (API fallback + browser offline)
+│       ├── mix-checker.ts         # Deterministic 2-chemical tank-mix compatibility checker
+│       ├── pesticide-matcher.ts   # Word-boundary + longest-match + fuzzy matcher + follow-up guard
+│       ├── response-builder.ts    # Intent-focused 6-language templates & tank-mix alerts
 │       ├── speech-recognition.ts  # Browser Web Speech API wrapper
 │       ├── speech-synthesis.ts    # Browser TTS wrapper with mobile unlock
-│       ├── tank-calculator.ts     # Multilingual tank volume extraction & dosage scaling
+│       ├── tank-calculator.ts     # Multilingual + Kannada/spoken-word tank volume & dosage scaling
 │       ├── transliterate.ts       # Devanagari, Telugu, Kannada, Gurmukhi → ASCII phonetic mapper
 │       ├── types.ts               # Shared TypeScript interfaces
+│       ├── voice-commands.ts      # Auto-script language switch & hands-free voice commands
 │       └── wispr.ts               # Wispr Flow REST API client with pesticide dictionary_context
 ├── .env.example
 ├── Dockerfile                     # 3-stage Alpine Node 20 standalone build

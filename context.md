@@ -122,9 +122,17 @@
 ## 4. Open Action Items (As of Dec 12, 2026)
 
 - [ ] **Check-In Ready (`6843`):** Be at **Scaler Gate 6 by 7:45 AM** on Sunday with event ticket, digital/physical gov ID, MacBook + charger, and headset with mic.
-- [ ] **Today / Pre-Sprint Engineering Hardening (for Round 1's 50% Build Depth + 20% Off-Script Reliability + 15% Voice-First Flow):**
-  - Stress-test **off-script mentor inputs** (e.g., mixed brands like Roundup/Bavistin/Rogor, half-spoken queries, follow-up tank sizes, regional accents, accidental silence, unknown chemicals).
-  - Maximize **pure Voice-First Flow (15%)** — e.g., voice commands to switch language, trigger follow-up dilution, ask for PPE/PHI/antidote, or escalate emergency without clicking buttons.
-  - Ensure latest commits (including Wispr badges + dictionary viewer) are committed, pushed to `origin/main`, and deployed to Vercel + verified offline in Docker.
+- [x] **Today / Pre-Sprint Engineering Hardening (Completed Dec 12, 2026):**
+  - **Phase A (P0 Reliability & Zero-Hallucination):**
+    - Enforced structured-only Gemini NLU (`gemini-2.5-flash` / `gemini-2.5-flash-lite` / `gemini-3.5-flash` / `gemini-3.5-flash-lite`) with 100% deterministic `responseText` built from `pesticides.json`.
+    - Added `isFollowUpQuery()` guard so unknown queries (`"What about DDT?"`, `"hello testing"`) never inherit stale `lastPesticideName`.
+    - Blocked numeric tank scaling on banned/non-spray chemicals (`Endosulfan`, `Methyl Parathion`, `Dichlorvos`, `Phorate`, `Zinc Phosphide`) and added Kannada digits/units + spoken English/Hinglish tank numbers.
+    - Fixed word-boundary matching (`"coconut"`, `"ugly"`, `"monopoly"` no longer false-positive), longest-alias matching (`"Metalaxyl + Mancozeb"` beats `"Mancozeb"`), Kannada rural slang aliases across 24 pesticides + `Noto Sans Kannada` font, streaming Browser STT priority when no Wispr REST key is set, OS-neutral mic warnings, and `EmergencyScreen` back navigation.
+  - **Phase B (P1 Winning Upgrades):**
+    - Extracted shared `runLocalQueryEngine()` (`src/lib/local-query-engine.ts`) + `AbortSignal.timeout(4500)` browser-offline fallback + PWA (`public/manifest.json`, `public/sw.js`) with `"Offline Field Engine Active · Works Without Internet"` pill.
+    - Added `src/lib/voice-commands.ts` (auto-script detection + voice commands for language switch, repeat, disambiguation selection, and reset) + intent-focused `buildTemplateResponse()`.
+    - Added deterministic 2-chemical Tank-Mix Compatibility Checker (`src/lib/mix-checker.ts`) with red/amber banner on `ResponseCard`.
+    - Added `/q/[slug]` QR deep-link route (`src/app/q/[slug]/page.tsx`) with `"Bottle QR Scan"` badge and `"Tap to Hear Guidance"` CTA.
+    - Expanded Vitest suite (`src/__tests__/core.test.ts`) to 32 passing tests.
 - [ ] **Prepare Round 2 Jury 4-Pillar Answers (25% each):** Market sizing, Moat/QR wedge, Tech delivery, and **Risks & Challenges** (misrecognition, dosage liability, offline farms, API outages — already engineered into SpraySafe).
 - [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` and both demo bottle photos downloaded to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/` — print in color (cut Page 1 labels for an empty 500 ml bottle + keep Page 2 table card) + 1 pair of gloves.

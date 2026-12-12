@@ -8,10 +8,13 @@ import {
   FlaskConical,
   Hand,
   Mic,
+  QrCode,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Sprout,
   Volume2,
+  WifiOff,
 } from "lucide-react";
 import { UI_STRINGS } from "@/lib/i18n";
 import type {
@@ -28,6 +31,7 @@ interface ResponseCardProps {
   result: QueryResult;
   captureSource: CaptureSource;
   isSpeaking: boolean;
+  isOfflineFallback?: boolean;
   onStartWisprMode: () => void;
   onOpenMobileWisprKeyboard: () => void;
   onOpenWisprSettings: () => void;
@@ -68,6 +72,7 @@ export default function ResponseCard({
   result,
   captureSource,
   isSpeaking,
+  isOfflineFallback = false,
   onStartWisprMode,
   onOpenMobileWisprKeyboard,
   onOpenWisprSettings,
@@ -95,17 +100,23 @@ export default function ResponseCard({
             icon: <Camera className="h-3 w-3" />,
             pillClass: "bg-amber-50 text-amber-800 border-amber-200",
           }
-        : captureSource === "chip"
+        : captureSource === "qr"
           ? {
-              label: "Quick Sample",
-              icon: <Sparkles className="h-3 w-3" />,
-              pillClass: "bg-gray-100 text-gray-700 border-gray-200",
+              label: "Bottle QR Scan",
+              icon: <QrCode className="h-3 w-3" />,
+              pillClass: "bg-emerald-100 text-brand border-emerald-200",
             }
-          : {
-              label: "Voice Recognition",
-              icon: <Mic className="h-3 w-3" />,
-              pillClass: "bg-blue-50 text-blue-700 border-blue-200",
-            };
+          : captureSource === "chip"
+            ? {
+                label: "Quick Sample",
+                icon: <Sparkles className="h-3 w-3" />,
+                pillClass: "bg-gray-100 text-gray-700 border-gray-200",
+              }
+            : {
+                label: "Voice Recognition",
+                icon: <Mic className="h-3 w-3" />,
+                pillClass: "bg-blue-50 text-blue-700 border-blue-200",
+              };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-4 md:px-10 md:py-8">
@@ -198,6 +209,51 @@ export default function ResponseCard({
           <div className={`h-1.5 w-full ${palette.bar}`} />
 
           <div className="p-5 md:p-7">
+            {/* Offline Field Engine Pill */}
+            {isOfflineFallback && (
+              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-brand">
+                <WifiOff className="h-3.5 w-3.5" />
+                <span>Offline Field Engine Active · Works Without Internet</span>
+              </div>
+            )}
+
+            {/* Tank-Mix Compatibility Safety Banner */}
+            {result.tankMix && (
+              <div
+                role="alert"
+                className={`mb-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs ${
+                  result.tankMix.status === "danger"
+                    ? "border-red-300 bg-red-50 text-danger"
+                    : "border-amber-300 bg-amber-50 text-amber-950"
+                }`}
+              >
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p className="font-bold">
+                    {result.tankMix.title}: {result.tankMix.chemicals[0]} +{" "}
+                    {result.tankMix.chemicals[1]}
+                  </p>
+                  <p className="mt-0.5 font-medium opacity-90">
+                    {result.tankMix.reason}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Prominent Tap-to-Hear button for Bottle QR Scan landing */}
+            {captureSource === "qr" && (
+              <button
+                type="button"
+                onClick={onRepeatAudio}
+                className="mb-4 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-cta px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand"
+              >
+                <Volume2
+                  className={`h-4 w-4 ${isSpeaking ? "animate-pulse" : ""}`}
+                />
+                <span>Tap to Hear Guidance</span>
+              </button>
+            )}
+
             {/* Title + Deterministic Rule Pill + Dot */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">

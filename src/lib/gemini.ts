@@ -1,19 +1,41 @@
 import pesticidesData from "@/data/pesticides.json";
-import { findPesticide, findPesticideByName } from "./pesticide-matcher";
-import { buildTemplateResponse } from "./response-builder";
+import { checkTankMixCompatibility } from "./mix-checker";
+import {
+  findAllPesticides,
+  findPesticide,
+  findPesticideByName,
+  isFollowUpQuery,
+} from "./pesticide-matcher";
+import {
+  buildEmergencyResponse,
+  buildNotFoundResponse,
+  buildTankMixResponse,
+  buildTemplateResponse,
+} from "./response-builder";
 import { calculateTankDosage } from "./tank-calculator";
 import type {
   Pesticide,
   QueryIntent,
   QueryResult,
   SupportedLanguage,
+  TankMixResult,
 } from "./types";
 
 const GEMINI_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
   "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
 ];
+
+const VALID_LANGUAGES = new Set<SupportedLanguage>([
+  "en-IN",
+  "hi-IN",
+  "mr-IN",
+  "te-IN",
+  "kn-IN",
+  "pa-IN",
+]);
 
 async function callGemini(body: unknown, apiKey: string) {
   let lastError = "Gemini request failed";
@@ -69,9 +91,15 @@ function languageName(lang: SupportedLanguage): string {
   }
 }
 
+function resolveMatchedByName(name: unknown): Pesticide | null {
+  if (typeof name !== "string" || !name.trim()) return null;
+  return findPesticideByName(name) ?? findPesticide(name).match;
+}
+
 /**
- * Uses Gemini 2.5 Flash to extract pesticide name (handling Hinglish/dialects/slang),
- * detect intent and emergency symptoms, and generate a short spoken safety response.
+ * Uses Gemini strictly for structured NLU extraction (pesticide names, follow-up flag,
+ * tank litres, intent, symptoms, requested language).
+ * Spoken & displayed safety text is ALWAYS built deterministically from verified pesticides.json data.
  */
 export async function processWithGemini(
   transcript: string,
@@ -89,24 +117,31 @@ export async function processWithGemini(
     .map((p) => `${p.name} (aliases: ${p.aliases.slice(0, 5).join(", ")})`)
     .join("\n");
 
-  const systemPrompt = `You are a pesticide safety assistant for Indian farmers.
-Previous pesticide in conversation (use ONLY if the user asks a follow-up without naming a chemical): ${lastPesticideName || "none"}.
+  const systemPrompt = `You are a structured NLU parser for an Indian pesticide safety app.
+Previous pesticide in conversation: ${lastPesticideName || "none"}.
 
-Analyze the farmer's spoken query and return valid JSON ONLY:
+Extract structured fields ONLY and return valid JSON:
 {
   "pesticide_name": string | null,
+  "second_pesticide_name": string | null,
+  "is_followup": boolean,
+  "tank_litres": number | null,
   "intent": "dosage" | "safety_gear" | "reentry" | "phi" | "first_aid" | "general",
   "is_emergency": boolean,
   "symptoms": string[],
-  "spoken_summary": string
+  "requested_language": "en-IN" | "hi-IN" | "mr-IN" | "te-IN" | "kn-IN" | "pa-IN" | null
 }
 
-Allowed pesticide_name values (match best fit, or null if not found):
+Allowed pesticide_name / second_pesticide_name values (ONLY return exact names from this list, or null if not in list):
 ${pestListSummary}
 
 Rules:
-- If the user reports poisoning symptoms (chakkar, dizziness, ulti, vomiting, burning, breathing trouble, swallowed), set is_emergency = true.
-- Write spoken_summary in ${languageName(language)}, under 70 words, warm and direct, ready to be read aloud by text-to-speech.`;
+- Never invent a pesticide name outside the allowed list. If the user asks about an unlisted chemical (like DDT) or sends a greeting/random text, set pesticide_name = null and is_followup = false.
+- Set is_followup = true ONLY when the user asks a follow-up attribute (tank size, PPE, harvest/PHI, re-entry, antidote, symptoms) for the previous pesticide without naming any other chemical.
+- If two distinct pesticides are mentioned (e.g. tank mixing), populate both pesticide_name and second_pesticide_name.
+- Extract tank_litres as a number if a tank/water volume in litres is mentioned (e.g. "tees litre" -> 30).
+- If poisoning symptoms are mentioned (chakkar, dizziness, ulti, vomiting, burning, breathing trouble, swallowed), set is_emergency = true.
+- If the user asks to speak in another supported language, set requested_language accordingly; otherwise null.`;
 
   const data = await callGemini(
     {
@@ -119,34 +154,87 @@ Rules:
     },
     apiKey
   );
-  const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+  const rawText: string = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}";
   const parsed = JSON.parse(rawText);
 
+  const requestedLang: SupportedLanguage =
+    typeof parsed.requested_language === "string" &&
+    VALID_LANGUAGES.has(parsed.requested_language as SupportedLanguage)
+      ? (parsed.requested_language as SupportedLanguage)
+      : language;
+
+  const localHits = findAllPesticides(transcript);
+  const geminiFirst = resolveMatchedByName(parsed.pesticide_name);
+  const geminiSecond = resolveMatchedByName(parsed.second_pesticide_name);
+
+  const firstChem = geminiFirst ?? localHits[0] ?? null;
+  let secondChem =
+    geminiSecond && firstChem && geminiSecond.id !== firstChem.id
+      ? geminiSecond
+      : localHits.find((p) => firstChem && p.id !== firstChem.id) ?? null;
+
+  if (!firstChem && localHits.length >= 2) {
+    secondChem = localHits[1];
+  }
+
+  const explicitUnknownChemical = /\b(?:what|how)\s+about\s+[a-z0-9-]{2,}/i.test(
+    transcript
+  );
+  const allowFollowUp =
+    !firstChem &&
+    Boolean(lastPesticideName) &&
+    !explicitUnknownChemical &&
+    (parsed.is_followup === true || isFollowUpQuery(transcript));
+
   const matched =
-    (parsed.pesticide_name
-      ? findPesticideByName(parsed.pesticide_name) ??
-        findPesticide(parsed.pesticide_name).match
-      : null) ??
-    findPesticide(transcript).match ??
-    (lastPesticideName ? findPesticideByName(lastPesticideName) : null);
+    firstChem ??
+    (allowFollowUp && lastPesticideName
+      ? findPesticideByName(lastPesticideName)
+      : null);
+
+  const overrideLitres =
+    typeof parsed.tank_litres === "number" &&
+    !Number.isNaN(parsed.tank_litres) &&
+    parsed.tank_litres > 0 &&
+    parsed.tank_litres <= 2000
+      ? parsed.tank_litres
+      : null;
 
   const tank = matched
-    ? calculateTankDosage(matched, transcript)
+    ? calculateTankDosage(matched, transcript, overrideLitres)
     : { tankLitres: 15, isCustomTank: false, scaledDilution: "" };
 
   const intent: QueryIntent = parsed.intent || "general";
-  const responseText =
-    parsed.spoken_summary ||
-    (matched ? buildTemplateResponse(matched, tank, language) : "");
+  const isEmergency = Boolean(parsed.is_emergency);
+  const symptoms: string[] = Array.isArray(parsed.symptoms)
+    ? parsed.symptoms
+    : [];
+
+  let tankMix: TankMixResult | null = null;
+  if (matched && secondChem && matched.id !== secondChem.id) {
+    tankMix = checkTankMixCompatibility(matched, secondChem);
+  }
+
+  let responseText: string;
+  if (isEmergency) {
+    responseText = buildEmergencyResponse(matched, requestedLang);
+  } else if (tankMix && matched) {
+    responseText = buildTankMixResponse(tankMix, matched, tank, requestedLang);
+  } else if (matched) {
+    responseText = buildTemplateResponse(matched, tank, requestedLang, intent);
+  } else {
+    responseText = buildNotFoundResponse(requestedLang);
+  }
 
   return {
     found: !!matched,
     pesticide: matched,
     alternatives: [],
     intent,
-    isEmergency: Boolean(parsed.is_emergency),
-    emergencySymptoms: Array.isArray(parsed.symptoms) ? parsed.symptoms : [],
+    isEmergency,
+    emergencySymptoms: symptoms,
     tank,
+    tankMix,
     responseText,
     confidence: matched ? "high" : "low",
     engineUsed: "gemini",
@@ -154,7 +242,7 @@ Rules:
 }
 
 /**
- * Transcribes 16kHz WAV or WebM audio via Gemini 2.5 Flash multimodal input.
+ * Transcribes 16kHz WAV or WebM audio via Gemini Flash multimodal input.
  */
 export async function transcribeAudioWithGemini(
   base64Audio: string,
