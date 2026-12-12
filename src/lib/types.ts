@@ -18,6 +18,8 @@ export type QueryIntent =
   | "first_aid"
   | "general";
 
+export type CaptureSource = "wispr" | "voice" | "photo" | "chip";
+
 export type AppScreenState =
   | "idle"
   | "listening"

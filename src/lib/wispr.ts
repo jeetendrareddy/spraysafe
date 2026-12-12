@@ -1,6 +1,25 @@
 import pesticidesData from "@/data/pesticides.json";
 import type { Pesticide, SupportedLanguage } from "./types";
 
+const BASE_PESTICIDES = pesticidesData.pesticides as Pesticide[];
+
+/**
+ * Shared 57-term domain dictionary injected into Wispr Flow `dictionary_context`
+ * (50 Indian pesticide IUPAC/common names + farmer color slang & emergency terms).
+ */
+export const WISPR_DICTIONARY_CONTEXT: string[] = Array.from(
+  new Set([
+    ...BASE_PESTICIDES.map((p) => p.name),
+    "lal dawai",
+    "peeli dawai",
+    "neeli dawai",
+    "kharpatwar",
+    "chakkar",
+    "ulti",
+    "Atropine Sulphate",
+  ])
+).slice(0, 60);
+
 export function resolveWisprKey(overrideKey?: string | null): string | null {
   const candidate = overrideKey?.trim() || process.env.WISPR_API_KEY?.trim();
   if (!candidate || candidate === "your_wispr_api_key_here") return null;
@@ -42,20 +61,6 @@ export async function transcribeWithWispr(
     throw new Error("WISPR_API_KEY not configured");
   }
 
-  const pesticides = pesticidesData.pesticides as Pesticide[];
-  const dictionaryContext = Array.from(
-    new Set([
-      ...pesticides.map((p) => p.name),
-      "lal dawai",
-      "peeli dawai",
-      "neeli dawai",
-      "kharpatwar",
-      "chakkar",
-      "ulti",
-      "Atropine Sulphate",
-    ])
-  ).slice(0, 60);
-
   const res = await fetch("https://api.wisprflow.ai/api", {
     method: "POST",
     headers: {
@@ -70,7 +75,7 @@ export async function transcribeWithWispr(
           name: "SpraySafe",
           type: "ai",
         },
-        dictionary_context: dictionaryContext,
+        dictionary_context: WISPR_DICTIONARY_CONTEXT,  
       },
     }),
   });

@@ -1,6 +1,17 @@
 "use client";
 
-import { CheckCircle2, KeyRound, Sliders, Volume2, X } from "lucide-react";
+import { useState } from "react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  KeyRound,
+  Sliders,
+  Sparkles,
+  Volume2,
+  X,
+} from "lucide-react";
+import { WISPR_DICTIONARY_CONTEXT } from "@/lib/wispr";
 import type { ServerCapabilities, SupportedLanguage } from "@/lib/types";
 
 interface SettingsModalProps {
@@ -29,6 +40,7 @@ export default function SettingsModal({
   onTestVoice,
   onClose,
 }: SettingsModalProps) {
+  const [showDictionary, setShowDictionary] = useState(false);
   const geminiActive =
     capabilities.geminiConfigured || geminiOverrideKey.trim().length > 0;
   const wisprActive =
@@ -36,7 +48,7 @@ export default function SettingsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sliders className="h-5 w-5 text-brand" />
@@ -86,6 +98,46 @@ export default function SettingsModal({
               {geminiActive ? "Active" : "Key not set (using Local Matcher)"}
             </span>
           </div>
+        </div>
+
+        {/* Wispr Flow Domain Dictionary Context Preview */}
+        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+          <button
+            type="button"
+            onClick={() => setShowDictionary((v) => !v)}
+            className="flex w-full items-center justify-between text-left text-xs font-bold text-brand"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                Wispr Flow Domain Context ({WISPR_DICTIONARY_CONTEXT.length} terms)
+              </span>
+            </span>
+            {showDictionary ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
+          <p className="mt-1 text-[11px] leading-snug text-emerald-950/75">
+            Preloaded into Wispr Flow&apos;s{" "}
+            <code className="rounded bg-white/80 px-1 font-mono text-[10px]">
+              dictionary_context
+            </code>{" "}
+            so IUPAC chemical names &amp; farmer slang recognize accurately.
+          </p>
+          {showDictionary && (
+            <div className="mt-2.5 flex max-h-36 flex-wrap gap-1.5 overflow-y-auto border-t border-emerald-200/70 pt-2.5">
+              {WISPR_DICTIONARY_CONTEXT.map((term) => (
+                <span
+                  key={term}
+                  className="rounded-full border border-emerald-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-gray-800"
+                >
+                  {term}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Speech Speed */}

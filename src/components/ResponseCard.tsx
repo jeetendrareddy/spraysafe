@@ -3,25 +3,34 @@
 import {
   AlertTriangle,
   Ban,
+  Camera,
   Clock,
   FlaskConical,
   Hand,
   Mic,
+  ShieldCheck,
   Sparkles,
   Sprout,
   Volume2,
 } from "lucide-react";
 import { UI_STRINGS } from "@/lib/i18n";
-import type { LabelColor, QueryResult, SupportedLanguage } from "@/lib/types";
+import type {
+  CaptureSource,
+  LabelColor,
+  QueryResult,
+  SupportedLanguage,
+} from "@/lib/types";
 import MicButton from "./MicButton";
 
 interface ResponseCardProps {
   language: SupportedLanguage;
   transcript: string;
   result: QueryResult;
+  captureSource: CaptureSource;
   isSpeaking: boolean;
   onStartWisprMode: () => void;
   onOpenMobileWisprKeyboard: () => void;
+  onOpenWisprSettings: () => void;
   onRepeatAudio: () => void;
   onTriggerEmergency: () => void;
   onAskAnother: () => void;
@@ -57,9 +66,11 @@ export default function ResponseCard({
   language,
   transcript,
   result,
+  captureSource,
   isSpeaking,
   onStartWisprMode,
   onOpenMobileWisprKeyboard,
+  onOpenWisprSettings,
   onRepeatAudio,
   onTriggerEmergency,
   onAskAnother,
@@ -70,6 +81,31 @@ export default function ResponseCard({
   const t = UI_STRINGS[language];
   const palette = COLOR_MAP[pesticide.label_color];
   const ppeText = pesticide.ppe_required.map((k) => t.ppeNames[k]).join(", ");
+
+  const captureBadge =
+    captureSource === "wispr"
+      ? {
+          label: "Wispr Flow · 50-Chemical Context",
+          icon: <Sparkles className="h-3 w-3" />,
+          pillClass: "bg-emerald-100 text-brand border-emerald-200",
+        }
+      : captureSource === "photo"
+        ? {
+            label: "Bottle Label Scan",
+            icon: <Camera className="h-3 w-3" />,
+            pillClass: "bg-amber-50 text-amber-800 border-amber-200",
+          }
+        : captureSource === "chip"
+          ? {
+              label: "Quick Sample",
+              icon: <Sparkles className="h-3 w-3" />,
+              pillClass: "bg-gray-100 text-gray-700 border-gray-200",
+            }
+          : {
+              label: "Voice Recognition",
+              icon: <Mic className="h-3 w-3" />,
+              pillClass: "bg-blue-50 text-blue-700 border-blue-200",
+            };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-4 md:px-10 md:py-8">
@@ -84,19 +120,40 @@ export default function ResponseCard({
       </div>
 
       {/* Mobile Collapsed Transcript Pill */}
-      <div className="mb-4 flex items-center gap-2.5 rounded-2xl bg-[#EAECE8] px-4 py-3 md:hidden">
-        <Mic className="h-4 w-4 shrink-0 text-gray-500" />
-        <p className="text-xs font-medium text-gray-700">{transcript}</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#EAECE8] px-4 py-3 md:hidden">
+        <div className="flex items-center gap-2">
+          <Mic className="h-4 w-4 shrink-0 text-gray-500" />
+          <p className="text-xs font-medium text-gray-700">{transcript}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenWisprSettings}
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${captureBadge.pillClass}`}
+        >
+          {captureBadge.icon}
+          <span>{captureBadge.label}</span>
+        </button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-[320px_1fr] md:items-start">
         {/* Desktop Left Green Gradient Voice Panel */}
         <div className="hidden flex-col items-center justify-between rounded-3xl bg-gradient-to-b from-[#16A34A] to-[#15803D] p-6 text-center shadow-lg md:flex md:min-h-[430px]">
           <div className="w-full rounded-2xl bg-white/95 p-4 text-left shadow-sm">
-            <p className="text-[11px] font-medium text-gray-500">
-              {t.youAsked}
-            </p>
-            <p className="mt-1 text-sm font-semibold text-gray-900">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <p className="text-[11px] font-medium text-gray-500">
+                {t.youAsked}
+              </p>
+              <button
+                type="button"
+                onClick={onOpenWisprSettings}
+                title="View Wispr Flow vocabulary settings"
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold transition hover:opacity-85 ${captureBadge.pillClass}`}
+              >
+                {captureBadge.icon}
+                <span>{captureBadge.label}</span>
+              </button>
+            </div>
+            <p className="mt-1.5 text-sm font-semibold text-gray-900">
               {transcript}
             </p>
           </div>
@@ -141,11 +198,21 @@ export default function ResponseCard({
           <div className={`h-1.5 w-full ${palette.bar}`} />
 
           <div className="p-5 md:p-7">
-            {/* Title + Dot */}
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xl font-bold text-gray-900 md:text-2xl">
-                {pesticide.name}
-              </h3>
+            {/* Title + Deterministic Rule Pill + Dot */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h3 className="text-xl font-bold text-gray-900 md:text-2xl">
+                  {pesticide.name}
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>
+                    {result.engineUsed === "gemini"
+                      ? "AI Intent + Verified CIBRC Rule"
+                      : "Verified Local Rule • Zero AI Guesswork"}
+                  </span>
+                </span>
+              </div>
               <span className={`h-3 w-3 shrink-0 rounded-full ${palette.dot}`} />
             </div>
 

@@ -18,6 +18,7 @@ import {
 } from "@/lib/speech-synthesis";
 import type {
   AppScreenState,
+  CaptureSource,
   Pesticide,
   QueryResult,
   ServerCapabilities,
@@ -49,6 +50,7 @@ export default function VoiceSafetyApp({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [captureSource, setCaptureSource] = useState<CaptureSource>("wispr");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [photoModalOpen, setPhotoModalOpen] = useState(false);
   const [isWisprListening, setIsWisprListening] = useState(false);
@@ -115,7 +117,11 @@ export default function VoiceSafetyApp({
   );
 
   const submitTranscript = useCallback(
-    async (spokenText: string, langOverride?: SupportedLanguage) => {
+    async (
+      spokenText: string,
+      langOverride?: SupportedLanguage,
+      sourceOverride: CaptureSource = "voice"
+    ) => {
       const activeLang = langOverride ?? language;
       const cleaned = spokenText.trim();
       if (!cleaned) {
@@ -123,6 +129,7 @@ export default function VoiceSafetyApp({
         return;
       }
 
+      setCaptureSource(sourceOverride);
       setTranscript(cleaned);
       setScreen("processing");
       setErrorMessage(null);
@@ -223,7 +230,11 @@ export default function VoiceSafetyApp({
         });
         const data = await res.json();
         if (data.transcript) {
-          await submitTranscript(data.transcript);
+          await submitTranscript(
+            data.transcript,
+            undefined,
+            data.provider === "wispr" ? "wispr" : "voice"
+          );
         } else {
           showErrorToast(data.message);
         }
@@ -304,7 +315,7 @@ export default function VoiceSafetyApp({
               showErrorToast();
               return;
             }
-            void submitTranscript(text);
+            void submitTranscript(text, undefined, "voice");
           }
         },
         (errorCode) => {
@@ -336,7 +347,7 @@ export default function VoiceSafetyApp({
             finalized = true;
             if (latestTranscriptRef.current.trim()) {
               unlockSpeechSynthesis();
-              void submitTranscript(latestTranscriptRef.current);
+              void submitTranscript(latestTranscriptRef.current, undefined, "voice");
             } else {
               showErrorToast(
                 "Mic ended without speech. Ensure you're in Google Chrome with mic allowed, or add a Gemini key in Settings."
@@ -466,7 +477,7 @@ export default function VoiceSafetyApp({
     setIsWisprListening(false);
     if (text) {
       unlockSpeechSynthesis();
-      void submitTranscript(text);
+      void submitTranscript(text, undefined, "wispr");
     } else {
       setScreen("idle");
     }
@@ -487,7 +498,7 @@ export default function VoiceSafetyApp({
       wisprSubmitTimerRef.current = setTimeout(() => {
         setIsWisprListening(false);
         unlockSpeechSynthesis();
-        void submitTranscript(text.trim());
+        void submitTranscript(text.trim(), undefined, "wispr");
       }, 650);
     },
     [submitTranscript]
@@ -618,7 +629,7 @@ export default function VoiceSafetyApp({
       wisprCatcherBufferRef.current = "";
       stopSpeaking();
       unlockSpeechSynthesis();
-      void submitTranscript(pasted);
+      void submitTranscript(pasted, undefined, "wispr");
     };
 
     const initTimer = setTimeout(focusCatcherIfSafe, 60);
@@ -654,7 +665,7 @@ export default function VoiceSafetyApp({
         if (!text) return;
         stopSpeaking();
         unlockSpeechSynthesis();
-        void submitTranscript(text);
+        void submitTranscript(text, undefined, "wispr");
       }, 650);
     },
     [submitTranscript]
@@ -700,6 +711,7 @@ export default function VoiceSafetyApp({
         scaledDilution: pesticide.dilution_ml_per_15L,
       };
       const text = buildTemplateResponse(pesticide, tank, language);
+      setCaptureSource("photo");
       setLastPesticide(pesticide);
       setTranscript(pesticide.name);
       setResult({
@@ -731,7 +743,7 @@ export default function VoiceSafetyApp({
   const handleTryChip = useCallback(
     (queryText: string) => {
       unlockSpeechSynthesis();
-      void submitTranscript(queryText);
+      void submitTranscript(queryText, undefined, "chip");
     },
     [submitTranscript]
   );
@@ -793,9 +805,11 @@ export default function VoiceSafetyApp({
             language={language}
             transcript={transcript}
             result={result}
+            captureSource={captureSource}
             isSpeaking={isSpeaking}
             onStartWisprMode={startWisprListeningFromCard}
             onOpenMobileWisprKeyboard={() => openMobileWisprKeyboard(true)}
+            onOpenWisprSettings={() => setSettingsOpen(true)}
             onRepeatAudio={() => void playVoice(result.responseText)}
             onTriggerEmergency={handleTriggerEmergency}
             onAskAnother={() => void startListening()}
