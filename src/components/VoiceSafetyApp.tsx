@@ -377,6 +377,7 @@ export default function VoiceSafetyApp({
     setTranscript("");
     latestTranscriptRef.current = "";
     setScreen("idle");
+    setTimeout(() => wisprCatcherRef.current?.focus({ preventScroll: true }), 50);
   }, []);
 
   const startWisprListening = useCallback((focusCatcher = false) => {
@@ -571,8 +572,14 @@ export default function VoiceSafetyApp({
     if (settingsOpen || photoModalOpen || isWisprListening || mobileKeyboardOpen) return;
 
     const focusCatcherIfSafe = () => {
-      const active = document.activeElement;
-      if (active && active !== document.body && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        active !== document.body &&
+        (active.tagName === "INPUT" || active.tagName === "TEXTAREA") &&
+        active.tabIndex !== -1 &&
+        !active.closest('[aria-hidden="true"]')
+      ) {
         return;
       }
       wisprCatcherRef.current?.focus({ preventScroll: true });
@@ -848,7 +855,7 @@ export default function VoiceSafetyApp({
               setMobileKeyboardOpen(false);
             }, 150);
           }}
-          className="pointer-events-none fixed left-0 top-0 h-6 w-40 text-base opacity-0"
+          className="fixed bottom-1 left-1 z-10 h-6 w-36 border-0 bg-transparent text-base text-transparent caret-transparent opacity-[0.01] focus:outline-none"
         />
       )}
     </div>
