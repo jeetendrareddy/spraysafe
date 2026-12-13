@@ -110,6 +110,7 @@ export default function VoiceSafetyApp({
 
   const recognitionRef = useRef<VoiceRecognition | null>(null);
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
+  const cancelledRef = useRef(false);
   const latestTranscriptRef = useRef("");
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -193,8 +194,10 @@ export default function VoiceSafetyApp({
           return;
         }
         if (cmd.type === "repeat") {
-          useEffect(() => {
-    if (speakNowSignal > 0) {
+          const lastSpeakNowSignalRef = useRef(speakNowSignal);
+  useEffect(() => {
+    if (speakNowSignal > lastSpeakNowSignalRef.current) {
+      lastSpeakNowSignalRef.current = speakNowSignal;
       void startListening();
     }
   }, [speakNowSignal, startListening]);
@@ -412,6 +415,7 @@ export default function VoiceSafetyApp({
   }, [showErrorToast, stopListening]);
 
   const startListening = useCallback(async () => {
+    cancelledRef.current = false;
     stopSpeaking();
     unlockSpeechSynthesis();
     setErrorMessage(null);
@@ -444,6 +448,7 @@ export default function VoiceSafetyApp({
 
       rec.start(
         (text, isFinal, confidence) => {
+          if (cancelledRef.current) return;
           latestTranscriptRef.current = text;
           setTranscript(text);
 
@@ -458,6 +463,7 @@ export default function VoiceSafetyApp({
           }
         },
         (errorCode) => {
+          if (cancelledRef.current) return;
           if (!finalized) {
             finalized = true;
             if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
@@ -500,6 +506,7 @@ export default function VoiceSafetyApp({
           }
         },
         () => {
+          if (cancelledRef.current) return;
           if (!finalized) {
             finalized = true;
             if (latestTranscriptRef.current.trim()) {
@@ -537,10 +544,12 @@ export default function VoiceSafetyApp({
   ]);
 
   const cancelListening = useCallback(() => {
+    cancelledRef.current = true;
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
     if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     recognitionRef.current?.abort();
+    recognitionRef.current = null;
     if (wavRecorderRef.current) {
       void wavRecorderRef.current.stopAndGetBase64Wav().catch(() => {});
       wavRecorderRef.current = null;
@@ -558,6 +567,7 @@ export default function VoiceSafetyApp({
     if (focusCatcher) {
       wisprCatcherRef.current?.focus({ preventScroll: true });
     }
+    cancelledRef.current = false;
     stopSpeaking();
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
     if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
@@ -572,6 +582,7 @@ export default function VoiceSafetyApp({
   }, []);
 
   const openMobileWisprKeyboard = useCallback((fromSubCard = false) => {
+    cancelledRef.current = false;
     stopSpeaking();
     if (mobileBlurTimerRef.current) clearTimeout(mobileBlurTimerRef.current);
     setErrorMessage(null);
@@ -797,7 +808,8 @@ export default function VoiceSafetyApp({
       mobileKeyboardOpenRef.current = false;
       setMobileKeyboardOpen(false);
       setIsWisprListening(false);
-      stopSpeaking();
+      cancelledRef.current = false;
+    stopSpeaking();
       unlockSpeechSynthesis();
       void submitTranscript(pasted, undefined, "wispr");
     };
@@ -857,7 +869,8 @@ export default function VoiceSafetyApp({
         const text = wisprCatcherBufferRef.current.trim();
         wisprCatcherBufferRef.current = "";
         if (!text) return;
-        stopSpeaking();
+        cancelledRef.current = false;
+    stopSpeaking();
         unlockSpeechSynthesis();
         void submitTranscript(text, undefined, "wispr");
       }, 350);
@@ -880,7 +893,8 @@ export default function VoiceSafetyApp({
   const handleLanguageChange = useCallback(
     (newLang: SupportedLanguage) => {
       setLanguage(newLang);
-      stopSpeaking();
+      cancelledRef.current = false;
+    stopSpeaking();
       if (screen === "response" && result?.pesticide) {
         const updatedText = result.tankMix
           ? buildTankMixResponse(
@@ -961,8 +975,10 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
+  const lastSpeakNowSignalRef = useRef(speakNowSignal);
   useEffect(() => {
-    if (speakNowSignal > 0) {
+    if (speakNowSignal > lastSpeakNowSignalRef.current) {
+      lastSpeakNowSignalRef.current = speakNowSignal;
       void startListening();
     }
   }, [speakNowSignal, startListening]);
@@ -981,7 +997,8 @@ export default function VoiceSafetyApp({
         pesticide={chem}
         onSelectLanguage={handleLanguageChange}
         onBack={() => {
-          stopSpeaking();
+          cancelledRef.current = false;
+    stopSpeaking();
           setScreen(
             result?.pesticide && !result.isEmergency ? "response" : "idle"
           );
