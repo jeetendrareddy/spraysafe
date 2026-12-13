@@ -89,6 +89,7 @@ export default function VoiceSafetyApp({
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprSubmitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const optionHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprCatcherRef = useRef<HTMLInputElement | null>(null);
   const wisprCatcherTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wisprCatcherBufferRef = useRef("");
@@ -596,8 +597,17 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
-  // Global Wispr Flow listener: triggers Listening UI on strict Option + W (Mac) or Win + Ctrl (Windows)
+  // Global Wispr Flow listener: triggers Listening UI on Option + W (Mac) or Win + Ctrl (Windows).
+  // Note: On macOS, Wispr Flow swallows the "W" keydown at the OS level, so holding Option alone
+  // for >= 500ms (with no mouse click, modifier, or other key) also activates Listening mode.
   useEffect(() => {
+    const clearOptionHoldTimer = () => {
+      if (optionHoldTimerRef.current) {
+        clearTimeout(optionHoldTimerRef.current);
+        optionHoldTimerRef.current = null;
+      }
+    };
+
     const triggerWisprStart = () => {
       const now = Date.now();
       if (now - lastWinCtrlAtRef.current < 800) return;
@@ -621,16 +631,35 @@ export default function VoiceSafetyApp({
         e.altKey && (e.code === "KeyW" || e.key.toLowerCase() === "w");
 
       if (isWinCtrl || isOptionW) {
+        clearOptionHoldTimer();
         if (isOptionW) {
           e.preventDefault();
         }
         triggerWisprStart();
+      } else if (
+        e.key === "Alt" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        !isWisprListening
+      ) {
+        clearOptionHoldTimer();
+        optionHoldTimerRef.current = setTimeout(() => {
+          optionHoldTimerRef.current = null;
+          triggerWisprStart();
+        }, 500);
       } else if (e.key === "Escape" && (isWisprListening || screen === "listening")) {
+        clearOptionHoldTimer();
         cancelListening();
+      } else {
+        clearOptionHoldTimer();
       }
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === "Alt") {
+        clearOptionHoldTimer();
+      }
       if (!isWisprListening) return;
       const isWinCtrlRelease = e.key === "Control" || e.key === "Meta";
       const isOptionWRelease = e.key === "Alt" || e.code === "KeyW";
@@ -652,9 +681,16 @@ export default function VoiceSafetyApp({
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("pointerdown", clearOptionHoldTimer);
+    window.addEventListener("wheel", clearOptionHoldTimer, { passive: true });
+    window.addEventListener("blur", clearOptionHoldTimer);
     return () => {
+      clearOptionHoldTimer();
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("pointerdown", clearOptionHoldTimer);
+      window.removeEventListener("wheel", clearOptionHoldTimer);
+      window.removeEventListener("blur", clearOptionHoldTimer);
     };
   }, [cancelListening, isWisprListening, photoModalOpen, screen, settingsOpen, startWisprListening]);
 
