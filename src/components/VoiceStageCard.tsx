@@ -61,13 +61,20 @@ export default function VoiceStageCard({
     focusInput();
     const t1 = setTimeout(focusInput, 120);
     const t2 = setTimeout(focusInput, 350);
+    const onPointerUp = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a, input, textarea")) return;
+      setTimeout(focusInput, 40);
+    };
     window.addEventListener("focus", focusInput);
     window.addEventListener("wispr-refocus", focusInput);
+    window.addEventListener("pointerup", onPointerUp);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       window.removeEventListener("focus", focusInput);
       window.removeEventListener("wispr-refocus", focusInput);
+      window.removeEventListener("pointerup", onPointerUp);
     };
   }, [isMobileKeyboardOpen, isWisprListening]);
 
@@ -313,6 +320,7 @@ export default function VoiceStageCard({
           <input
             ref={wisprInputRef}
             type="text"
+            data-wispr-input="true"
             tabIndex={(isListening && isWisprListening) || isMobileKeyboardOpen ? 0 : -1}
             value={transcript}
             onChange={(e) => onWisprTextChange(e.target.value)}
