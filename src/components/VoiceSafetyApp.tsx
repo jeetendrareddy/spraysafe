@@ -666,16 +666,13 @@ export default function VoiceSafetyApp({
       if (isWinCtrlRelease || isOptionWRelease) {
         // Re-focus input right when the hotkey is released so Wispr Flow pastes into it
         window.dispatchEvent(new Event("wispr-refocus"));
-        // If Wispr Flow was cancelled/stopped without pasting, return to Ready
+        // If Wispr Flow was cancelled/stopped without pasting, return to Ready promptly
         if (wisprReleaseTimerRef.current) clearTimeout(wisprReleaseTimerRef.current);
-        wisprReleaseTimerRef.current = setTimeout(
-          () => {
-            if (!latestTranscriptRef.current.trim()) {
-              cancelListening();
-            }
-          },
-          isOptionWRelease ? 15000 : 3500
-        );
+        wisprReleaseTimerRef.current = setTimeout(() => {
+          if (!latestTranscriptRef.current.trim()) {
+            cancelListening();
+          }
+        }, 2500);
       }
     };
 
