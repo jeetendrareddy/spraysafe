@@ -370,4 +370,21 @@ describe("voice commands and script auto-detection", () => {
       language: "kn-IN",
     });
   });
+
+  it("triggers emergency on mouth/eye/inhalation exposure even with split STT words", () => {
+    const res1 = runLocalQueryEngine(
+      "endosulfan went into mouth during spraying",
+      "en-IN"
+    );
+    expect(res1.isEmergency).toBe(true);
+    expect(res1.found).toBe(true);
+    expect(res1.pesticide?.name).toBe("Endosulfan");
+
+    const res2 = runLocalQueryEngine("endo sulfan went into my mouth", "en-IN");
+    expect(res2.isEmergency).toBe(true);
+    expect(res2.pesticide?.name).toBe("Endosulfan");
+
+    const res3 = runLocalQueryEngine("something went into mouth", "en-IN");
+    expect(res3.isEmergency).toBe(true);
+  });
 });

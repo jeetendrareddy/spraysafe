@@ -194,21 +194,7 @@ export default function VoiceSafetyApp({
           return;
         }
         if (cmd.type === "repeat") {
-          const lastSpeakNowSignalRef = useRef(speakNowSignal);
-  useEffect(() => {
-    if (speakNowSignal > lastSpeakNowSignalRef.current) {
-      lastSpeakNowSignalRef.current = speakNowSignal;
-      void startListening();
-    }
-  }, [speakNowSignal, startListening]);
-
-  useEffect(() => {
-    if (openSettingsSignal > 0) {
-      setSettingsOpen(true);
-    }
-  }, [openSettingsSignal]);
-
-  if (screen === "emergency") {
+          if (screen === "emergency") {
             void playVoice(
               buildEmergencyResponse(
                 result?.pesticide ?? lastPesticide,
@@ -296,7 +282,7 @@ export default function VoiceSafetyApp({
             language: activeLang,
             lastPesticideName: lastPesticide?.name ?? null,
           }),
-          signal: AbortSignal.timeout(4500),
+          signal: AbortSignal.timeout(9000),
         });
 
         if (!res.ok) {
@@ -997,8 +983,7 @@ export default function VoiceSafetyApp({
         pesticide={chem}
         onSelectLanguage={handleLanguageChange}
         onBack={() => {
-          cancelledRef.current = false;
-    stopSpeaking();
+          stopSpeaking();
           setScreen(
             result?.pesticide && !result.isEmergency ? "response" : "idle"
           );
