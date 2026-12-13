@@ -147,8 +147,8 @@
   3. `Technical depth & relevance` (what you built beyond APIs, end-to-end voice task, regional languages/Hinglish)
   4. `Risks & challenges` (API cost/accuracy/consent, fallback plan for each, **what you don't know yet**).
 
-- [ ] **Urgent Before `1:30–2:30 PM` Submission:**
-  - Build/finalize **PowerPoint presentation (`.pptx`)** aligned 1-to-1 with the 4×25% Jury Rubric (including realistic adoption math + *"what we don't know yet"*).
-  - Verify latest code (`git status`, commit/push to GitHub `main`, and update `https://spraysafe-lime.vercel.app` if deploying live).
+- [x] **Urgent Before `1:30–2:30 PM` Submission:**
+  - Built 9-slide **Finale PowerPoint (`.pptx`)** aligned 1-to-1 with the 4×25% Jury Rubric (saved to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/SpraySafe-Finale-Deck.pptx` and artifact brain dir).
+  - Verified repo (`main` @ `e33932a`), `34/34` Vitest unit tests, TypeScript `tsc --noEmit`, `next build`, Docker container (`http://localhost:3000/api/health` OK), and live Vercel (`https://spraysafe-lime.vercel.app/q/chlorpyrifos` HTTP `200`).
 - [ ] **Prepare Round 1 (`4 min`) + Round 2 (`6 min`) Demo & Q&A:** Showcase Voice-first end-to-end flow (Wispr Flow -> Chemical + Tank Math -> Tank-Mix Check -> `/q/[slug]` QR -> Offline PWA mode -> `Call 108` Emergency) + prepare straight answers for Round 1 & Jury Q&A.
 - [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` and both demo bottle photos downloaded to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/` — print in color (cut Page 1 labels for an empty 500 ml bottle + keep Page 2 table card) + 1 pair of gloves.
