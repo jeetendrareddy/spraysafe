@@ -134,5 +134,21 @@
     - Added deterministic 2-chemical Tank-Mix Compatibility Checker (`src/lib/mix-checker.ts`) with red/amber banner on `ResponseCard`.
     - Added `/q/[slug]` QR deep-link route (`src/app/q/[slug]/page.tsx`) with `"Bottle QR Scan"` badge and `"Tap to Hear Guidance"` CTA.
     - Expanded Vitest suite (`src/__tests__/core.test.ts`) to 32 passing tests.
-- [ ] **Prepare Round 2 Jury 4-Pillar Answers (25% each):** Market sizing, Moat/QR wedge, Tech delivery, and **Risks & Challenges** (misrecognition, dosage liability, offline farms, API outages — already engineered into SpraySafe).
+
+### Dec 13, 2026 — Official Finale Rules (`claude.ai/artifact/8BXEucbGVhE4uBtXLYVBbo`)
+- **Submission Window:** **`1:30 PM – 2:30 PM`** (Google Form shared at `1:30 PM`)
+  - **Deliverables:** `01` GitHub link (`https://github.com/jeetendrareddy/spraysafe`), `02` **PowerPoint presentation**, `03` Live app link *(optional, `https://spraysafe-lime.vercel.app`)*.
+- **Build Window & Mentor Visits:** **`10:30 AM`** and **`12:30 PM`** table visits (first mentor tells you your 4-min Round 1 slot).
+- **Evaluation Round 1 (`2:30 PM – 4:30 PM`):** `4 min` total per team (`2–3 min` live demo + `Q&A`) evaluated by a **different** mentor. Must show core task live + strongest feature + expect questions on *"what you built yourselves"*, *"what if voice/AI fails"*, and *"who your user is"*.
+- **Evaluation Round 2 (`5:00 PM – 6:30 PM`):** **Top 15** announced by **`5:00 PM`**. `6 min` total on stage per team **including Q&A** (PPT + **live working demo**, recorded video not allowed).
+- **Jury Rubric (4 × 25% = 100 pts):**
+  1. `Problem & market opportunity` (specific user, pain frequency/cost, real user evidence, market size)
+  2. `Competitive edge & adoption potential` (status quo/competitors, why voice wins, moat, **realistic adoption estimate**)
+  3. `Technical depth & relevance` (what you built beyond APIs, end-to-end voice task, regional languages/Hinglish)
+  4. `Risks & challenges` (API cost/accuracy/consent, fallback plan for each, **what you don't know yet**).
+
+- [ ] **Urgent Before `1:30–2:30 PM` Submission:**
+  - Build/finalize **PowerPoint presentation (`.pptx`)** aligned 1-to-1 with the 4×25% Jury Rubric (including realistic adoption math + *"what we don't know yet"*).
+  - Verify latest code (`git status`, commit/push to GitHub `main`, and update `https://spraysafe-lime.vercel.app` if deploying live).
+- [ ] **Prepare Round 1 (`4 min`) + Round 2 (`6 min`) Demo & Q&A:** Showcase Voice-first end-to-end flow (Wispr Flow -> Chemical + Tank Math -> Tank-Mix Check -> `/q/[slug]` QR -> Offline PWA mode -> `Call 108` Emergency) + prepare straight answers for Round 1 & Jury Q&A.
 - [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` and both demo bottle photos downloaded to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/` — print in color (cut Page 1 labels for an empty 500 ml bottle + keep Page 2 table card) + 1 pair of gloves.
