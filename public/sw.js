@@ -1,4 +1,4 @@
-const CACHE_NAME = "spraysafe-offline-v1";
+const CACHE_NAME = "spraysafe-offline-v2";
 const APP_SHELL = ["/", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
@@ -23,7 +23,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first for HTML/navigation, cache-first for static assets
+  // Network-first for HTML/navigation and same-origin assets (prevents stale chunks after rebuilds,
+  // while falling back to cached assets automatically when offline)
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -38,17 +39,18 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((res) => {
-          if (res.ok && url.origin === self.location.origin) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached || new Response("", { status: 503 }));
-    })
+    fetch(request)
+      .then((res) => {
+        if (res.ok && url.origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        caches
+          .match(request)
+          .then((cached) => cached || new Response("", { status: 503 }))
+      )
   );
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, Phone, Volume2, X } from "lucide-react";
 import { UI_STRINGS } from "@/lib/i18n";
 import type { Pesticide, SupportedLanguage } from "@/lib/types";
@@ -21,9 +23,14 @@ export default function EmergencyScreen({
   onReplayVoice,
 }: EmergencyScreenProps) {
   const t = UI_STRINGS[language];
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#D92020] text-white">
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const content = (
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-[#D92020] text-white">
       {/* Desktop Header (matches Figma Desktop Emergency Screen) */}
       <div className="hidden md:block">
         <Header
@@ -121,4 +128,7 @@ export default function EmergencyScreen({
       </footer>
     </div>
   );
+
+  if (!mounted) return content;
+  return createPortal(content, document.body);
 }

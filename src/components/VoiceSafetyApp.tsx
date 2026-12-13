@@ -46,14 +46,39 @@ interface VoiceSafetyAppProps {
   initialCapabilities: ServerCapabilities;
   initialResult?: QueryResult | null;
   initialCaptureSource?: CaptureSource;
+  embedded?: boolean;
+  controlledLanguage?: SupportedLanguage;
+  onLanguageChange?: (lang: SupportedLanguage) => void;
+  speakNowSignal?: number;
+  openSettingsSignal?: number;
 }
 
 export default function VoiceSafetyApp({
   initialCapabilities,
   initialResult = null,
   initialCaptureSource,
+  embedded = false,
+  controlledLanguage,
+  onLanguageChange,
+  speakNowSignal = 0,
+  openSettingsSignal = 0,
 }: VoiceSafetyAppProps) {
-  const [language, setLanguage] = useState<SupportedLanguage>("en-IN");
+  const [language, setLanguageState] = useState<SupportedLanguage>(
+    controlledLanguage ?? "en-IN"
+  );
+  const setLanguage = useCallback(
+    (next: SupportedLanguage) => {
+      setLanguageState(next);
+      onLanguageChange?.(next);
+    },
+    [onLanguageChange]
+  );
+
+  useEffect(() => {
+    if (controlledLanguage && controlledLanguage !== language) {
+      setLanguageState(controlledLanguage);
+    }
+  }, [controlledLanguage, language]);
   const [screen, setScreen] = useState<AppScreenState>(
     initialResult?.pesticide ? "response" : "idle"
   );
@@ -168,7 +193,19 @@ export default function VoiceSafetyApp({
           return;
         }
         if (cmd.type === "repeat") {
-          if (screen === "emergency") {
+          useEffect(() => {
+    if (speakNowSignal > 0) {
+      void startListening();
+    }
+  }, [speakNowSignal, startListening]);
+
+  useEffect(() => {
+    if (openSettingsSignal > 0) {
+      setSettingsOpen(true);
+    }
+  }, [openSettingsSignal]);
+
+  if (screen === "emergency") {
             void playVoice(
               buildEmergencyResponse(
                 result?.pesticide ?? lastPesticide,
@@ -345,45 +382,54 @@ export default function VoiceSafetyApp({
     wisprOverrideKey,
   ]);
 
+  const startServerWavRecording = useCallback(async () => {
+    try {
+      const recorder = new WavAudioRecorder();
+      wavRecorderRef.current = recorder;
+      setScreen("listening");
+      await recorder.start({
+        onLevel: (lvl, heard) => {
+          if (heard) {
+            setTranscript(
+              `Hearing your voice${".".repeat(Math.max(1, Math.ceil(lvl * 3)))} (tap red button when done)`
+            );
+          } else {
+            setTranscript("Speak now... (waiting for mic audio)");
+          }
+        },
+        onAutoStop: () => {
+          void stopListening();
+        },
+      });
+    } catch (err) {
+      wavRecorderRef.current = null;
+      const msg =
+        err instanceof Error && err.name === "NotAllowedError"
+          ? "Microphone permission denied. Please allow mic access in your browser."
+          : "Could not access microphone. Check mic connection or browser permissions.";
+      showErrorToast(msg);
+    }
+  }, [showErrorToast, stopListening]);
+
   const startListening = useCallback(async () => {
     stopSpeaking();
+    unlockSpeechSynthesis();
     setErrorMessage(null);
     setTranscript("");
     latestTranscriptRef.current = "";
 
     if (useServerStt) {
-      try {
-        const recorder = new WavAudioRecorder();
-        wavRecorderRef.current = recorder;
-        setScreen("listening");
-        await recorder.start({
-          onLevel: (lvl, heard) => {
-            if (heard) {
-              setTranscript(
-                `Hearing your voice${".".repeat(Math.max(1, Math.ceil(lvl * 3)))} (tap red button when done)`
-              );
-            } else {
-              setTranscript("Speak now... (waiting for mic audio)");
-            }
-          },
-          onAutoStop: () => {
-            void stopListening();
-          },
-        });
-      } catch (err) {
-        wavRecorderRef.current = null;
-        const msg =
-          err instanceof Error && err.name === "NotAllowedError"
-            ? "Microphone permission denied. Please allow mic access in your browser."
-            : "Could not access microphone. Check mic connection or browser permissions.";
-        showErrorToast(msg);
-      }
+      await startServerWavRecording();
       return;
     }
 
     if (!isBrowserSpeechSupported()) {
+      if (hasAiKey) {
+        await startServerWavRecording();
+        return;
+      }
       showErrorToast(
-        "Browser voice recognition is not supported in this browser. Open in Google Chrome / Edge, add a Gemini/Wispr key in Settings, or tap a 'Try:' chip below."
+        "Browser voice recognition is not supported in this browser. Open in Google Chrome / Edge, type below, or tap a 'Try:' chip."
       );
       return;
     }
@@ -394,6 +440,7 @@ export default function VoiceSafetyApp({
       setScreen("listening");
 
       let finalized = false;
+      const startedAt = Date.now();
 
       rec.start(
         (text, isFinal, confidence) => {
@@ -414,6 +461,10 @@ export default function VoiceSafetyApp({
           if (!finalized) {
             finalized = true;
             if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
+              if (errorCode === "service-not-allowed" && hasAiKey) {
+                void startServerWavRecording();
+                return;
+              }
               showErrorToast(
                 "Microphone permission blocked. Allow mic access in your browser address bar and try again."
               );
@@ -422,14 +473,28 @@ export default function VoiceSafetyApp({
                 "No microphone found. Check your microphone input in System Sound Settings or connect a mic."
               );
             } else if (errorCode === "network") {
+              if (hasAiKey) {
+                void startServerWavRecording();
+                return;
+              }
               showErrorToast(
-                "Browser speech service unreachable (common in Brave/firewalls). Add a Gemini key in Settings or tap a 'Try:' chip below."
+                "Browser speech service unreachable (common in Brave/firewalls). Type below or tap a 'Try:' chip."
               );
             } else if (errorCode === "no-speech") {
-              showErrorToast();
-            } else {
               showErrorToast(
-                `Mic stopped (${errorCode}). Try Google Chrome, add a Gemini key in Settings, or tap a 'Try:' chip below.`
+                hasAiKey
+                  ? "No speech heard. Speak closer to the mic, or type / use Wispr Flow below."
+                  : undefined
+              );
+            } else {
+              if (hasAiKey && errorCode === "aborted") {
+                void startServerWavRecording();
+                return;
+              }
+              showErrorToast(
+                hasAiKey
+                  ? `Mic stopped (${errorCode}). Tap the mic to try again, or type / use Wispr Flow below.`
+                  : `Mic stopped (${errorCode}). Try Google Chrome, add a Gemini key in Settings, or tap a 'Try:' chip below.`
               );
             }
           }
@@ -440,20 +505,36 @@ export default function VoiceSafetyApp({
             if (latestTranscriptRef.current.trim()) {
               unlockSpeechSynthesis();
               void submitTranscript(latestTranscriptRef.current, undefined, "voice");
+            } else if (hasAiKey && Date.now() - startedAt < 1200) {
+              // Chrome SpeechRecognition aborted immediately — fall back to Gemini WAV recording
+              void startServerWavRecording();
             } else {
               showErrorToast(
-                "Mic ended without speech. Ensure you're in Google Chrome with mic allowed, or add a Gemini key in Settings."
+                hasAiKey
+                  ? "No speech heard. Tap the mic and speak clearly, or type / use Wispr Flow below."
+                  : "Mic ended without speech. Ensure you're in Google Chrome with mic allowed, or add a Gemini key in Settings."
               );
             }
           }
         }
       );
     } catch (err) {
+      if (hasAiKey) {
+        await startServerWavRecording();
+        return;
+      }
       const msg =
         err instanceof Error ? err.message : "Could not start microphone.";
       showErrorToast(msg);
     }
-  }, [language, showErrorToast, stopListening, submitTranscript, useServerStt]);
+  }, [
+    hasAiKey,
+    language,
+    showErrorToast,
+    startServerWavRecording,
+    submitTranscript,
+    useServerStt,
+  ]);
 
   const cancelListening = useCallback(() => {
     if (wisprSubmitTimerRef.current) clearTimeout(wisprSubmitTimerRef.current);
@@ -824,7 +905,7 @@ export default function VoiceSafetyApp({
         void playVoice(emergText, newLang);
       }
     },
-    [lastPesticide, playVoice, result, screen]
+    [lastPesticide, playVoice, result, screen, setLanguage]
   );
 
   const handleSelectPesticide = useCallback(
@@ -880,6 +961,18 @@ export default function VoiceSafetyApp({
     [submitTranscript]
   );
 
+  useEffect(() => {
+    if (speakNowSignal > 0) {
+      void startListening();
+    }
+  }, [speakNowSignal, startListening]);
+
+  useEffect(() => {
+    if (openSettingsSignal > 0) {
+      setSettingsOpen(true);
+    }
+  }, [openSettingsSignal]);
+
   if (screen === "emergency") {
     const chem = result?.pesticide ?? lastPesticide;
     return (
@@ -904,12 +997,14 @@ export default function VoiceSafetyApp({
     screen === "idle" || screen === "listening" || screen === "processing";
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <Header
-        language={language}
-        onSelectLanguage={handleLanguageChange}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <div className={embedded ? "flex flex-col" : "flex min-h-screen flex-col bg-canvas"}>
+      {!embedded && (
+        <Header
+          language={language}
+          onSelectLanguage={handleLanguageChange}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
 
       <main className="flex flex-1 flex-col justify-center">
         {showIdleOrListening && (
@@ -930,6 +1025,10 @@ export default function VoiceSafetyApp({
               onWisprTextChange={handleWisprTextChange}
               onWisprSubmitNow={handleWisprSubmitNow}
               onTryQuery={handleTryChip}
+              onTypedSubmit={(text) => {
+                unlockSpeechSynthesis();
+                void submitTranscript(text, undefined, "wispr");
+              }}
             />
           </div>
         )}

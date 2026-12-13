@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { AlertTriangle, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, ArrowRight, Sparkles } from "lucide-react";
 import { SUPPORTED_LANGUAGES, UI_STRINGS } from "@/lib/i18n";
 import type { SupportedLanguage } from "@/lib/types";
 import MicButton from "./MicButton";
@@ -21,6 +21,7 @@ interface VoiceStageCardProps {
   onWisprTextChange: (text: string) => void;
   onWisprSubmitNow: () => void;
   onTryQuery: (queryText: string) => void;
+  onTypedSubmit?: (text: string) => void;
 }
 
 export default function VoiceStageCard({
@@ -38,12 +39,14 @@ export default function VoiceStageCard({
   onWisprTextChange,
   onWisprSubmitNow,
   onTryQuery,
+  onTypedSubmit,
 }: VoiceStageCardProps) {
   const t = UI_STRINGS[language];
   const langName =
     SUPPORTED_LANGUAGES.find((l) => l.code === language)?.pillLabel ?? "English";
 
   const wisprInputRef = useRef<HTMLInputElement | null>(null);
+  const [typedQuery, setTypedQuery] = useState("");
 
   const handleStartWisprClick = () => {
     wisprInputRef.current?.focus({ preventScroll: true });
@@ -250,6 +253,37 @@ export default function VoiceStageCard({
                 </button>
               ))}
             </div>
+
+            {/* Visible text / Wispr Flow input box */}
+            {onTypedSubmit && !isMobileKeyboardOpen && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const val = typedQuery.trim();
+                  if (!val) return;
+                  setTypedQuery("");
+                  onTypedSubmit(val);
+                }}
+                className="mt-4 flex w-full max-w-md items-center gap-2 rounded-2xl border border-emerald-900/15 bg-[#FAFBF7] px-3.5 py-2 shadow-inner focus-within:border-[#16A34A] focus-within:bg-white"
+              >
+                <input
+                  type="text"
+                  value={typedQuery}
+                  onChange={(e) => setTypedQuery(e.target.value)}
+                  placeholder="Type or dictate with Wispr Flow..."
+                  aria-label="Type or dictate pesticide query"
+                  className="min-w-0 flex-1 bg-transparent text-base text-gray-900 placeholder:text-gray-400 focus:outline-none md:text-sm"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit query"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#166534] text-white transition hover:bg-[#16A34A] disabled:opacity-40"
+                  disabled={!typedQuery.trim()}
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+            )}
 
             {/* Interactive Wispr Flow Indication Pill (Desktop: enters Wispr listening; Mobile: opens keyboard only) */}
             <button

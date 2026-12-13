@@ -148,7 +148,7 @@
   4. `Risks & challenges` (API cost/accuracy/consent, fallback plan for each, **what you don't know yet**).
 
 - [x] **Urgent Before `1:30–2:30 PM` Submission:**
-  - Built 9-slide **Finale PowerPoint (`.pptx`)** aligned 1-to-1 with the 4×25% Jury Rubric (saved to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/SpraySafe-Finale-Deck.pptx` and artifact brain dir).
+  - Directly updated Jeethendra's live Google Slides presentation (`16u2gueqbO9rWEuCKyAnDOp-GwTZbpdwE-8GNLvAIJMU`) to **5 clean, low-jargon slides** (deleted 4 extra slides `p4, p6, p7, p9`; simplified text across all 4×25% Jury Rubric criteria; fixed dark-background contrast on Slide 4; exported ready-to-submit `.pptx` & `.pdf` copies to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/`).
   - Verified repo (`main` @ `e33932a`), `34/34` Vitest unit tests, TypeScript `tsc --noEmit`, `next build`, Docker container (`http://localhost:3000/api/health` OK), and live Vercel (`https://spraysafe-lime.vercel.app/q/chlorpyrifos` HTTP `200`).
 - [ ] **Prepare Round 1 (`4 min`) + Round 2 (`6 min`) Demo & Q&A:** Showcase Voice-first end-to-end flow (Wispr Flow -> Chemical + Tank Math -> Tank-Mix Check -> `/q/[slug]` QR -> Offline PWA mode -> `Call 108` Emergency) + prepare straight answers for Round 1 & Jury Q&A.
 - [ ] **Props Ready:** `SpraySafe-Printable-Props.pdf` and both demo bottle photos downloaded to `/Users/abhinayreddy/Downloads/SpraySafe-Print-Kit/` — print in color (cut Page 1 labels for an empty 500 ml bottle + keep Page 2 table card) + 1 pair of gloves.

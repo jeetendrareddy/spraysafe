@@ -8,6 +8,10 @@
   --bg-subtle: #f3f4f1;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-canvas);
   color: #111827;
@@ -44,7 +48,7 @@ body {
 @keyframes waveBar {
   0%,
   100% {
-    transform: scaleY(0.4);
+    transform: scaleY(0.35);
   }
   50% {
     transform: scaleY(1);
@@ -65,4 +69,39 @@ body {
 }
 .animate-wave-5 {
   animation: waveBar 0.9s ease-in-out 0.6s infinite;
+}
+
+/* Wispr Flow-style soft depth & scroll reveal */
+.soft-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.soft-card:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 22px 45px -16px rgba(22, 101, 52, 0.16);
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .soft-card:hover {
+    transform: none;
+  }
 }
